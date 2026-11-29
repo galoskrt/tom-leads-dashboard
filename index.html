@@ -398,6 +398,34 @@ table.shp-t tr.dnc td{color:var(--text2)}
 .bot-envsw{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text2);cursor:pointer;user-select:none}
 .bot-stamp{font-size:12px;color:var(--text2);margin:-2px 0 10px}
 .bot-stamp b{color:var(--accent)}
+/* 29/11 (גל): מצב "חמים בלבד", כדי שתום יראה רק את מי שצריך לחזור אליו, ויעבוד מולו בזמן שלו */
+.bot-mode{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.bot-mode button{font-family:inherit;font-size:14px;font-weight:800;border:2px solid var(--border);background:#fff;color:var(--text);border-radius:12px;padding:8px 16px;cursor:pointer}
+.bot-mode button b{font-weight:900;margin-inline-start:6px}
+.bot-mode button.on{border-color:#C2151C;background:#C2151C;color:#fff}
+.bot-mode button.on.all{border-color:#0f1216;background:#0f1216}
+.bot-hot-note{font-size:13px;color:var(--text2);line-height:1.55;margin:-2px 0 10px}
+#botOv.hotmode .tr-note{display:none}
+@media (max-width:640px){#botOv.hotmode .bot-kpis{display:none}}
+.shp-chips button.hotw:not(.on){color:#C2151C;border-color:rgba(194,21,28,.45)}
+.bot-hl{display:grid;gap:8px}
+.bot-hr{border:1px solid var(--border);border-inline-start:5px solid #C2151C;border-radius:12px;background:#fff;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;cursor:pointer}
+.bot-hr:hover{box-shadow:0 2px 12px rgba(0,0,0,.07)}
+.bot-hr.done{border-inline-start-color:#9aa3ad}
+.bot-hr .nm{font-size:15.5px;font-weight:900;min-width:0}
+.bot-hr .nm small{font-weight:700;color:var(--text2);font-size:12px;margin-inline-start:6px;direction:ltr;unicode-bidi:isolate}
+.bot-hr .wt{font-size:12px;font-weight:800;color:var(--text2);white-space:nowrap}
+.bot-hr .wt.late{color:#C2151C}
+.bot-hr .wh{grid-column:1/-1;font-size:13.5px;line-height:1.55}
+.bot-hr .cb{display:inline-block;background:rgba(194,21,28,.08);color:#C2151C;font-weight:800;border-radius:8px;padding:1px 8px;font-size:12.5px}
+.bot-hr .kn{font-size:12px;color:var(--text2)}
+.bot-hr .act{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bot-hr .act a,.bot-hr .act button{font-family:inherit;font-size:13px;font-weight:800;text-decoration:none;border-radius:9px;padding:6px 12px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;line-height:1.3}
+.bot-hr .act a.call{background:#0f1216;border-color:#0f1216;color:#fff}
+.bot-hr .act a.wa{background:#1fa855;border-color:#1fa855;color:#fff}
+.bot-quick{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:2px 0 8px;font-size:12px;color:var(--text2)}
+.bot-quick button{font-family:inherit;font-size:12px;font-weight:700;border:1px solid var(--border);background:#fff;color:var(--text);border-radius:999px;padding:4px 10px;cursor:pointer}
+.bot-hot-ban{background:rgba(194,21,28,.07);border:1px solid rgba(194,21,28,.3);color:#8f1015;border-radius:12px;padding:8px 12px;font-size:13.5px;font-weight:700;margin:0 0 8px}
 .bot-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 14px;font-size:13.5px;line-height:1.5}
 .bot-facts div span{display:block;font-size:11.5px;color:var(--text2);font-weight:700}
 .bot-sum{font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word;margin:0 0 10px}
@@ -866,6 +894,8 @@ table.shp-t tr.dnc td{color:var(--text2)}
 <div class="modal shp-modal">
   <h2>שיחות הבוט <button class="modal-close" onclick="closeOv('botOv')">✕</button></h2>
   <p class="tr-note">כל שיחה שהבוט עושה ללידים הישנים נכנסת לכאן תוך שניות: מה הליד אמר, מה הוא מחפש, מה חשוב לו, ותוצאת השיחה. לכל טלפון כרטיס אחד עם כל השיחות שלו. <b>"לא חזרנו אליהם"</b> = חמים ולעתיד שעוד אף אחד מהצוות לא עדכן. ליד שחם, חוזרים אליו באותו יום. המאגר נפרד מטבלת הלידים: לא נספר בעלות לליד ובדוח הבוקר, ושום הודעה אוטומטית לא יוצאת אליו.</p>
+  <div class="bot-mode" id="botMode"></div>
+  <div class="bot-hot-note" id="botHotNote"></div>
   <div id="botTestBan"></div>
   <div class="bot-kpis" id="botKpis"></div>
   <div class="bot-stamp" id="botStamp"></div>
@@ -874,7 +904,7 @@ table.shp-t tr.dnc td{color:var(--text2)}
     <input class="search" id="botQ" placeholder="חיפוש לפי שם, טלפון, אזור, תקציב או מה אמר" oninput="botSearch()" style="max-width:340px">
     <select class="sel" id="botTeamF" onchange="botLoad(true)" style="width:auto;font-size:13px"></select>
     <select class="sel" id="botSort" onchange="botLoad(true)" style="width:auto;font-size:13px">
-      <option value="last">שיחה אחרונה</option><option value="hot">מתי נהיה חם</option><option value="rem">תזכורת קרובה</option><option value="upd">עודכן לאחרונה</option><option value="calls">הכי הרבה שיחות</option>
+      <option value="wait">מחכה הכי הרבה זמן</option><option value="last">שיחה אחרונה</option><option value="hot">מתי נהיה חם</option><option value="rem">תזכורת קרובה</option><option value="upd">עודכן לאחרונה</option><option value="calls">הכי הרבה שיחות</option>
     </select>
     <button class="btn btn-outline btn-sm" onclick="botLoad(true)">רענון</button>
     <label class="bot-envsw"><input type="checkbox" id="botEnvT" onchange="botEnv=this.checked?'test':'live';botLoad(true)"> שיחות בדיקה</label>
@@ -1137,6 +1167,10 @@ async function enterApp(){
   document.getElementById('whoEl').textContent=(ME&&ME.name)||'';
   startSync(); syncWorker(); render();
   if(new URLSearchParams(location.search).get('pool')==='1'){history.replaceState(null,'',location.pathname);openSehelPool();}   // לשונית "מחזור משכל" מהדף של יד שנייה
+  {const q=new URLSearchParams(location.search);if(q.get('bot')){const ph=(q.get('phone')||'').replace(/[^\d]/g,'');history.replaceState(null,'',location.pathname);   // 29/11: מהמייל על ליד חם
+    if(q.get('env')==='test'){botEnv='test';document.getElementById('botEnvT').checked=true;}
+    if(q.get('bot')==='hot'&&!botHot){botHot=true;botTab='hot_wait';document.getElementById('botSort').value='wait';}
+    openBotTab();if(ph)openBot(ph);}}
   setTimeout(checkOverduePrompts,1500);
   loginMsg('');
 }
@@ -1696,7 +1730,9 @@ function openAnomalyModal(){
 }
 function closeAnomalyModal(){ const o=document.getElementById('anomOv'); if(o)o.style.display='none'; }
 let _anomShown=false;
+let _botDeep=new URLSearchParams(location.search).has('bot');   // 29/11: נכנסו מהמייל של הבוט, החלון "דברים שדורשים את תשומת ליבך" מחכה עד שסוגרים את לשונית הבוט
 function maybeShowAnomaliesOnEntry(){
+  if(_botDeep)return;
   const cu=commUnseen().filter(j=>!_commShown.has(j.k));   // כניסה חדשה לקהילה, גם כשהיא מגיעה בסנכרון אחרי שהדשבורד כבר פתוח
   if(_anomShown){ if(cu.length){ cu.forEach(j=>_commShown.add(j.k)); openAnomalyModal(); } return; }
   const items=computeAnomalies();
@@ -3145,7 +3181,9 @@ const BOT_TEAM={new:'חדש מהבוט',contacted:'חזרנו, דיברנו',noa
 const BOT_OUT={answered:'ענה',no_answer:'לא ענה',busy:'תפוס',voicemail:'תא קולי',wrong_number:'מספר שגוי'};
 const BOT_TABS=[['waiting','לא חזרנו אליהם'],['hot','חמים'],['future','לעתיד'],['rem','תזכורות'],['progress','בטיפול'],['all','הכל'],['noans','לא ענו'],['notrel','לא רלוונטי'],['dnc','לא פונים']];
 const BOT_MS=[['contactedAt','דיברנו'],['meetingAt','פגישה'],['attendedAt','הגיע'],['dealAt','עסקה']];
-let botEnv='live',botTab='waiting',botRows=[],botTotal=0,botCounts={},botStats=null,botSeq=0,botQT=null,botCur=null;
+const BOT_HOT_TABS=[['hot_wait','מחכים לחזרה'],['hot_today','תזכורת להיום'],['hot_prog','בטיפול'],['hot','כל החמים']];
+let botHot=(()=>{try{return localStorage.getItem('botHot')!=='0';}catch(e){return true;}})();   // 29/11: ברירת המחדל = חמים בלבד, ונזכר במכשיר
+let botEnv='live',botTab=botHot?'hot_wait':'waiting',botRows=[],botTotal=0,botCounts={},botStats=null,botSeq=0,botQT=null,botCur=null;
 function botDt(s){if(!s)return'';const d=new Date(s);if(isNaN(d))return String(s);return d.toLocaleString('he-IL',{timeZone:'Asia/Jerusalem',day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});}
 function botN(n){return Number(n||0).toLocaleString('he-IL');}
 function botPill(st){return `<span class="bot-st ${esc(st||'')}">${esc(BOT_ST[st]||st||'')}</span>`;}
@@ -3154,14 +3192,44 @@ function openBotTab(){closeSehelTab();document.getElementById('botOv').classList
 function closeBotTab(){document.getElementById('botOv').classList.remove('open');}
 (function(){const ov=document.getElementById('botOv'),tk=document.getElementById('tabKadima'),tp=document.getElementById('tabPool'),tb=document.getElementById('tabBot'),so=document.getElementById('shpOv');if(!ov||!tk||!tb)return;
   const tabs=tk.parentElement;
+  let was=false;
   const sync=()=>{const o=ov.classList.contains('open'),sp=so&&so.classList.contains('open');tb.classList.toggle('on',o);
+    if(was&&!o&&_botDeep){_botDeep=false;setTimeout(maybeShowAnomaliesOnEntry,400);}was=o;
     if(o){tk.classList.remove('on');tp&&tp.classList.remove('on');tb.setAttribute('aria-current','page');tk.removeAttribute('aria-current');
       tabs.style.position='relative';tabs.style.zIndex='210';ov.style.paddingTop=Math.max(16,Math.round(tabs.getBoundingClientRect().bottom)+8)+'px';}
     else{tb.removeAttribute('aria-current');ov.style.paddingTop='';if(!sp){tk.classList.add('on');tk.setAttribute('aria-current','page');tabs.style.zIndex='';}}};
   new MutationObserver(sync).observe(ov,{attributes:true,attributeFilter:['class']});sync();
+  document.getElementById('botSort').value=botHot?'wait':'last';
   const tf=document.getElementById('botTeamF');tf.innerHTML='<option value="">כל הסטטוסים אצלנו</option>'+Object.entries(BOT_TEAM).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');})();
 function botSearch(){clearTimeout(botQT);botQT=setTimeout(()=>botLoad(true),300);}
-function botSetTab(t){botTab=t;botLoad(true);}
+function botSetTab(t){botTab=t;if(botHot)document.getElementById('botSort').value=t==='hot_today'?'rem':t==='hot_prog'?'upd':'wait';botLoad(true);}
+function botSetMode(h){botHot=!!h;try{localStorage.setItem('botHot',h?'1':'0');}catch(e){}botTab=h?'hot_wait':'waiting';document.getElementById('botSort').value=h?'wait':'last';botLoad(true);}
+function botAgo(s){if(!s)return'';const t=new Date(s).getTime();if(isNaN(t))return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<60)return m<=1?'דקה':m+' דקות';const h=Math.round(m/60);if(h<48)return h===1?'שעה':h+' שעות';return Math.round(h/24)+' ימים';}
+function botLocal(d){const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes());}
+function botQuick(k){   // תזכורת בלחיצה אחת, ונשמרת מיד
+  const d=new Date();
+  if(k==='1h')d.setTime(d.getTime()+3600e3);
+  else if(k==='eve')d.setHours(19,0,0,0);
+  else if(k==='tm'){d.setDate(d.getDate()+1);d.setHours(10,0,0,0);}
+  else if(k==='2d'){d.setDate(d.getDate()+2);d.setHours(10,0,0,0);}
+  document.getElementById('botRemAt').value=k?botLocal(d):'';
+  const t=document.getElementById('botRemT');if(k&&!t.value.trim())t.value='לחזור אליו';if(!k)t.value='';
+  saveBot();
+}
+function botHotList(now){
+  return `<div class="bot-hl">${botRows.map(r=>{
+    const since=r.hot_at||r.first_call_at,mins=(Date.now()-new Date(since).getTime())/60000,waiting=r.team_status==='new',m=r.match||{};
+    const wt=waiting?`<span class="wt${mins>1440?' late':''}">מחכה ${botAgo(since)}</span>`:`<span class="wt">${esc(BOT_TEAM[r.team_status]||r.team_status)}</span>`;
+    const want=[r.looking_for,r.area,r.budget].filter(Boolean).map(esc).join(' · ')||esc(r.summary||'');
+    const cb=r.cb?`<span class="cb">ביקש שיחזרו${r.cb_time?': '+esc(r.cb_time):''}</span> `:'';
+    const rem=r.rem_at?` <span class="shp-due${r.rem_at<now?' late':''}">תזכורת ${shpD(r.rem_at,true)}${r.rem_t?' · '+esc(r.rem_t):''}</span>`:'';
+    const known=[m.lead?'כבר ליד בקדימה':'',m.y2?'ליד ביד שנייה':''].filter(Boolean).join(' · ');
+    const ph=esc(r.phone),tel='972'+String(r.phone||'').replace(/^0/,'');
+    return `<div class="bot-hr${waiting?'':' done'}" onclick="openBot('${ph}')"><div class="nm">${esc(r.name||'ללא שם')}<small>${ph}</small></div>${wt}
+      <div class="wh">${cb}${want}${rem}${known?` <span class="kn">· ${esc(known)}</span>`:''}</div>
+      <div class="act"><a class="call" href="tel:${ph}" onclick="event.stopPropagation()">📞 חייג</a><a class="wa" href="https://wa.me/${tel}" target="_blank" rel="noopener" onclick="event.stopPropagation()">וואטסאפ</a><button onclick="event.stopPropagation();openBot('${ph}')">כרטיס, סטטוס ותזכורת</button></div></div>`;
+  }).join('')}</div>`;
+}
 async function botLoad(reset){
   const seq=++botSeq,b=document.getElementById('botBody');
   if(reset){botRows=[];b.innerHTML='<div class="shp-load">טוען את שיחות הבוט...</div>';}
@@ -3184,11 +3252,16 @@ function botRender(){
   document.getElementById('botKpis').innerHTML=k.map(([v,t,w])=>`<div class="bot-kpi${w?' warn':''}"><b>${v}</b><span>${esc(t)}</span></div>`).join('');
   const rj=S.rejects24h||{};
   document.getElementById('botStamp').innerHTML=(C.last_at?'שיחה אחרונה התקבלה '+botDt(C.last_at):'עוד לא התקבלה שיחה')+(L.known?` · ${botN(L.known)} מהם כבר מוכרים לנו (ליד או שכל)`:'')+(rj.n?` · <b>${botN(rj.n)} שליחות נדחו ב־24 שעות</b> <a href="#" onclick="botRejects();return false" style="color:var(--accent)">למה?</a>`:'');
-  document.getElementById('botChips').innerHTML=BOT_TABS.map(([t,v])=>`<button class="${t===botTab?'on':''}${t==='dnc'?' dnc':''}" onclick="botSetTab('${t}')">${esc(v)}<b>${botN(botCounts[t])}</b></button>`).join('');
+  document.getElementById('botOv').classList.toggle('hotmode',botHot);
+  document.getElementById('botMode').innerHTML=`<button class="${botHot?'on':''}" onclick="botSetMode(true)">🔥 חמים בלבד<b>${botN(botCounts.hot)}</b></button><button class="${botHot?'':'on all'}" onclick="botSetMode(false)">כל הלידים מהבוט<b>${botN(botCounts.all)}</b></button>`;
+  document.getElementById('botHotNote').innerHTML=botHot?'רק הלידים החמים: מי שהבוט סימן <b>רלוונטי חם</b> או <b>ביקש שיחזרו אליו</b>, ומי שמחכה הכי הרבה זמן למעלה. אחרי שחוזרים, מעדכנים סטטוס בכרטיס והליד עובר ל"בטיפול". לחזור אליו בזמן אחר? תזכורת בלחיצה אחת בכרטיס.':'';
+  document.getElementById('botChips').innerHTML=(botHot?BOT_HOT_TABS:BOT_TABS).map(([t,v])=>`<button class="${t===botTab?'on':''}${t==='dnc'?' dnc':''}${t==='hot_wait'&&botCounts[t]>0?' hotw':''}" onclick="botSetTab('${t}')">${esc(v)}<b>${botN(botCounts[t])}</b></button>`).join('');
   const b=document.getElementById('botBody');
   if(!botRows.length){
-    b.innerHTML=`<div class="shp-load">${!C.calls?(test?'עוד לא נשלחו שיחות בדיקה.':'עוד לא הגיעו שיחות מהבוט. החיבור מוכן: ברגע שהבוט יתחיל להתקשר, כל שיחה תופיע כאן תוך שניות.'):'אין לידים בלשונית הזו.'}</div>`;return;}
+    const hotEmpty={hot_wait:'אין חמים שמחכים לחזרה. כולם קיבלו מענה 👏',hot_today:'אין תזכורות להיום.',hot_prog:'עוד אין חמים בטיפול.',hot:'עוד אין לידים חמים.'}[botTab];
+    b.innerHTML=`<div class="shp-load">${!C.calls?(test?'עוד לא נשלחו שיחות בדיקה.':'עוד לא הגיעו שיחות מהבוט. החיבור מוכן: ברגע שהבוט יתחיל להתקשר, כל שיחה תופיע כאן תוך שניות.'):(hotEmpty||'אין לידים בלשונית הזו.')}</div>`;return;}
   const now=shpNowLocal();
+  if(botHot){b.innerHTML=`<div class="shp-count">מציג ${botN(botRows.length)} מתוך ${botN(botTotal)}</div>`+botHotList(now)+(botTotal>botRows.length?`<div style="text-align:center;margin:12px 0"><button class="btn btn-outline btn-sm" onclick="botLoad(false)">הצג עוד ${botN(Math.min(100,botTotal-botRows.length))}</button></div>`:'');return;}
   const rows=botRows.map(r=>{
     const dnc=r.dnc||r.team_status==='dnc',m=r.match||{};
     const known=[m.lead?'ליד בקדימה':'',m.sehel?'בשכל':'',m.y2?'ביד שנייה':''].filter(Boolean).join(' · ');
@@ -3241,10 +3314,13 @@ function botCard(){
     return `<div class="bot-call"><div class="d">${botDt(x.called_at||x.received_at)} · ${esc(BOT_OUT[x.outcome]||x.outcome||'בלי תוצאה')}${x.relevance?' · '+botPill(x.relevance):''}${botDur(x.duration_sec)?' · '+botDur(x.duration_sec):''}</div>${x.summary&&x!==last?esc(x.summary):''}${/^https?:\/\//i.test(x.recording_url||'')?`<audio controls preload="none" src="${esc(x.recording_url)}"></audio>`:''}${x.transcript?`<details><summary>תמלול מלא</summary><pre>${esc(x.transcript)}</pre></details>`:''}${ex}</div>`;}).join('');
   const notes=(rec.notes||[]).map(n=>`<div class="shp-it"><span class="d">${botDt(n.at)} · ${esc(n.by||'')}</span>${esc(n.t)}</div>`).join('');
   const logH=(rec.log||[]).map(n=>`<div class="shp-it"><span class="d">${botDt(n.at)} · ${esc(n.by||'')}</span>${esc(n.t)}</div>`).join('');
-  document.getElementById('botCard').innerHTML=`<h2>${esc(l.name||'ללא שם')} <button class="modal-close" onclick="closeOv('botCardOv')">✕</button></h2>${bans}<div class="shp-meta">${meta}</div>${msTxt?`<div class="bot-ms">עבר: ${msTxt}</div>`:''}
+  const hotBan=!dnc&&(l.bot_status==='hot'||l.cb)?`<div class="bot-hot-ban">🔥 ליד חם${l.cb?' · ביקש שיחזרו אליו'+(l.cb_time?': '+esc(l.cb_time):''):''}${l.team_status==='new'?' · מחכה '+botAgo(l.hot_at||l.first_call_at):''}</div>`:'';
+  const h=new Date().getHours();
+  const quick=`<div class="bot-quick">תזכורת בלחיצה: <button onclick="botQuick('1h')">בעוד שעה</button>${h<18?`<button onclick="botQuick('eve')">הערב ב־19:00</button>`:''}<button onclick="botQuick('tm')">מחר ב־10:00</button><button onclick="botQuick('2d')">בעוד יומיים</button>${rec.rem?`<button onclick="botQuick(null)">לבטל תזכורת</button>`:''}</div>`;
+  document.getElementById('botCard').innerHTML=`<h2>${esc(l.name||'ללא שם')} <button class="modal-close" onclick="closeOv('botCardOv')">✕</button></h2>${hotBan}${bans}<div class="shp-meta">${meta}</div>${msTxt?`<div class="bot-ms">עבר: ${msTxt}</div>`:''}
   <div class="shp-edit"><div class="row"><select id="botSt">${Object.entries(BOT_TEAM).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select>
   <label style="font-size:12.5px;color:var(--text2)">תזכורת</label><input type="datetime-local" id="botRemAt"><input type="text" id="botRemT" placeholder="על מה לחזור" maxlength="200"></div>
-  <textarea id="botNote" placeholder="הערה: מה נאמר כשחזרנו אליו, מה סוכם. חובה כשמשנים סטטוס" maxlength="3000"></textarea>
+  ${quick}<textarea id="botNote" placeholder="הערה: מה נאמר כשחזרנו אליו, מה סוכם. חובה כשמשנים סטטוס" maxlength="3000"></textarea>
   <div class="row"><button class="btn btn-primary btn-sm" id="botSave" onclick="saveBot()">שמירה</button><span class="tr-k" id="botSaved"></span><span class="bot-err" id="botErr"></span></div></div>
   ${botSec('מה עלה בשיחה'+(last.called_at?' · '+botDt(last.called_at):''),now1)}${botSec('שאלות ותשובות',qa)}${botSec('ההערות שלנו',notes)}${botSec(calls.length===1?'השיחה':'כל השיחות ('+calls.length+')',callsH)}${botSec('היסטוריה',logH)}`;
   document.getElementById('botSt').value=l.team_status||'new';
@@ -3267,7 +3343,8 @@ async function saveBot(){
     if(!r.ok||!j.ok)throw new Error(j.msg||j.error||('http '+r.status));
     c.lead=j.lead;botCard();
     document.getElementById('botSaved').textContent='נשמר '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
-    const row=botRows.find(x=>x.phone===c.phone);if(row){row.team_status=j.lead.team_status;row.rem_at=j.lead.rem_at;botRender();}
+    if(botHot){const ov=document.getElementById('botOv');if(ov.classList.contains('open'))botLoad(true);}
+    else{const row=botRows.find(x=>x.phone===c.phone);if(row){row.team_status=j.lead.team_status;row.rem_at=j.lead.rem_at;botRender();}}
   }catch(e){b.disabled=false;b.textContent='שמירה';toast('השמירה נכשלה. שום דבר לא נמחק, נסו שוב.',6000);console.warn('bot save',e);}
 }
 
