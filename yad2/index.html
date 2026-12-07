@@ -145,6 +145,9 @@ th{background:#FAFAFB;font-size:13px;color:var(--muted)}
 .dtab:hover,.dtab.on{background:#C2151C;color:#fff;border-color:#C2151C;border-bottom-color:#6e0a12}
 .dtab:focus-visible{outline:3px solid rgba(194,21,28,.45);outline-offset:2px}
 @media (max-width:640px){.dtabs{padding:12px 10px 0;gap:6px}.dtab{flex:1;min-width:0;padding:0 8px;font-size:15px;min-height:48px}}
+.tag.sell{background:#fff4e0;color:#8a5200;border-color:#f3d29b}
+.fsell{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.fsell.on{background:#c8102e;color:#fff;border-color:#c8102e}
 </style>
 </head>
 <body>
@@ -171,7 +174,7 @@ th{background:#FAFAFB;font-size:13px;color:var(--muted)}
 <script>
 (function(){
 var API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8799' : 'https://tom-funnel.tom-harush.workers.dev'   /* מקומי = בדיקה מול wrangler dev */, SES_KEY = 'tom_ses';
-var TOK = '', ME = null, LEADS = [], STATUSES = {}, PROPS = [], TAB = 'leads', F = { q: '', st: '', prop: '' }, OPEN = null;
+var TOK = '', ME = null, LEADS = [], STATUSES = {}, PROPS = [], TAB = 'leads', F = { q: '', st: '', prop: '', sell: false }, OPEN = null;
 var $ = function(s, r){ return (r || document).querySelector(s); };
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function H(x){ return Object.assign({ Authorization: 'Bearer ' + TOK }, x || {}); }
@@ -204,8 +207,11 @@ var WA = { sent: 'נשלח בוואטסאפ', pending: 'וואטסאפ ממתי�
 var ANS = { area: { rg: 'רמת גן', giv: 'גבעתיים', tlv: 'תל אביב', any: 'כל אחד מהשלושה', other: 'אזור אחר' },
   rooms: { r2: '2 עד 2.5 חדרים', r3: '3 עד 3.5 חדרים', r4: '4 עד 4.5 חדרים', r5: '5 עד 5.5 חדרים', r6: '6 חדרים ומעלה' },
   budget: { b1: 'עד 2.5 מיליון ₪', b2: '2.5 עד 3 מיליון ₪', b3: '3 עד 3.5 מיליון ₪', b4: '3.5 עד 4.5 מיליון ₪', b5: 'מעל 4.5 מיליון ₪' },
-  must: { mamad: 'ממ״ד', parking: 'חניה', elevator: 'מעלית', balcony: 'מרפסת', none: 'אין דרישה מיוחדת' } };
-var ANS_Q = { area: 'באיזה אזור מחפש', rooms: 'כמה חדרים', budget: 'תקציב', must: 'חייב בדירה' };
+  must: { mamad: 'ממ״ד', parking: 'חניה', elevator: 'מעלית', balcony: 'מרפסת', none: 'אין דרישה מיוחדת' },
+  now: { rent: 'גר בשכירות', sell: 'בדירה שלו, צריך למכור כדי לקנות', own: 'בדירה שלו, לא צריך למכור' } };   // 07/12: שאלה בטופס מטא
+var ANS_Q = { area: 'באיזה אזור מחפש', rooms: 'כמה חדרים', budget: 'תקציב', must: 'חייב בדירה', now: 'איפה גר היום' };
+// 07/12 (גל): קונה שצריך למכור כדי לקנות = גם מוכר פוטנציאלי (אקו סיסטם). מהטופס או ממה שרז סימן בכרטיס
+function mustSell(l){ return (l.answers && l.answers.now === 'sell') || (l.fields && l.fields.mustSellFirst === 'כן, צריך למכור קודם'); }
 function ansRows(a){
   var keys = ['area', 'rooms', 'budget', 'must'].concat(Object.keys(a).filter(function(k){ return ['area', 'rooms', 'budget', 'must'].indexOf(k) < 0; }));
   return keys.filter(function(k){ return a[k] != null && a[k] !== ''; }).map(function(k){
@@ -293,7 +299,7 @@ function rowHtml(l){
   var ms = Object.keys(MS).filter(function(k){ return l.milestones && l.milestones[k]; }).map(function(k){ return '<span class="tag ms">' + MS[k] + '</span>'; }).join('');
   var tags = (l.qa ? '<span class="tag qa">ליד בדיקה</span>' : '') + ((l.returns || []).length ? '<span class="tag ret">חזר ' + l.returns.length + '×</span>' : '')
     + (lateNew(l) ? '<span class="tag late">עברה שעה בלי טיפול</span>' : '') + (l.wa && WA[l.wa.state] ? '<span class="tag' + (l.wa.state === 'error' ? ' late' : '') + '">' + WA[l.wa.state] + '</span>' : '')
-    + (l.n1 && l.n1.state === 'error' ? '<span class="tag late">נדל״ן וואן נכשל</span>' : '') + fitTag(l) + testTag(l) + qualTag(l) + ms;   // גל 09/11: תקלה נראית בכרטיס, וגם מייל לגל
+    + (l.n1 && l.n1.state === 'error' ? '<span class="tag late">נדל״ן וואן נכשל</span>' : '') + fitTag(l) + testTag(l) + qualTag(l) + (mustSell(l) ? '<span class="tag sell">🔑 צריך למכור</span>' : '') + ms;   // גל 09/11: תקלה נראית בכרטיס, וגם מייל לגל
   return '<div class="row" tabindex="0" data-id="' + esc(l.id) + '"><div class="nm"><b>' + esc(l.displayName || l.name) + '</b><small>' + esc(when(l.ts)) + '</small></div>'
     + '<div class="sr">' + esc(l.kind === 'referral' ? 'מחפש ב' + (l.areaText || 'אזור אחר') : (l.search || '')) + '<div class="tags">' + tags + '</div></div>'
     + '<div class="src"><small>' + esc(l.propLabel ? 'מהמודעה של ' + l.propLabel : (l.kind === 'referral' ? 'הפניה' : 'כניסה ישירה')) + '</small></div>'
@@ -314,15 +320,16 @@ function renderLeads(m){
     .filter(function(k2){ return all.some(function(l){ return l.prop === k2; }); }).map(function(k2){ return '<option value="' + esc(k2) + '"' + (F.prop === k2 ? ' selected' : '') + '>' + esc(propLabel(k2)) + '</option>'; }).join('');
   if (Object.keys(TESTS).length) props += [['b', 'טסט ב׳ · טופס (כל הנכסים)'], ['a', 'א׳ · אתר (כל הנכסים)']].map(function(o){ return '<option value="test:' + o[0] + '"' + (F.prop === 'test:' + o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
   var list = all.filter(function(l){
-    if (F.st && l.status !== F.st) return false; if (F.prop && (F.prop.indexOf('test:') === 0 ? !testHit(l, F.prop.slice(5)) : l.prop !== F.prop)) return false;
+    if (F.st && l.status !== F.st) return false; if (F.sell && !mustSell(l)) return false; if (F.prop && (F.prop.indexOf('test:') === 0 ? !testHit(l, F.prop.slice(5)) : l.prop !== F.prop)) return false;
     if (F.q) { var t = (l.name + ' ' + (l.displayName || '') + ' ' + l.phone + ' ' + (l.search || '')).toLowerCase(); if (t.indexOf(F.q.toLowerCase()) < 0) return false; }
     return true;
   });
-  m.innerHTML = k + '<div class="bar"><input id="fq" placeholder="חיפוש לפי שם, טלפון או מה מחפש" value="' + esc(F.q) + '"><select id="fst">' + opts + '</select><select id="fprop">' + props + '</select></div>'
+  m.innerHTML = k + '<div class="bar"><input id="fq" placeholder="חיפוש לפי שם, טלפון או מה מחפש" value="' + esc(F.q) + '"><select id="fst">' + opts + '</select><select id="fprop">' + props + '</select><button type="button" id="fsell" class="fsell' + (F.sell ? ' on' : '') + '" aria-pressed="' + F.sell + '">🔑 צריך למכור (' + all.filter(mustSell).length + ')</button></div>'
     + (list.length ? '<div class="list">' + list.map(rowHtml).join('') + '</div>' : '<div class="empty">' + (all.length ? 'אין לידים שמתאימים לסינון.' : 'עוד אין לידים. ברגע שקונה ישאיר פרטים בשאלון, הוא יופיע כאן ותגיע התראה במייל.') + '</div>');
   $('#fq').oninput = function(e){ F.q = e.target.value; var p = e.target.selectionStart; renderLeads(m); var i = $('#fq'); i.focus(); i.setSelectionRange(p, p); };
   $('#fst').onchange = function(e){ F.st = e.target.value; renderLeads(m); };
   $('#fprop').onchange = function(e){ F.prop = e.target.value; renderLeads(m); };
+  $('#fsell').onclick = function(){ F.sell = !F.sell; renderLeads(m); };
 }
 function renderRefs(m){
   var r = LEADS.filter(function(l){ return l.kind === 'referral'; });
@@ -490,7 +497,7 @@ function openCard(l){
       + '<div class="kv"><small>נכנס</small><b>' + esc(when(l.ts)) + '</b></div><div class="kv"><small>וואטסאפ</small><b>' + esc((l.wa && WA[l.wa.state]) || '') + '</b></div>' + (l.n1 ? '<div class="kv"><small>נדל״ן וואן</small><b>' + esc(N1[l.n1.state] || l.n1.state) + '</b></div>' : ''))
     + '</div>'
     + (ref ? '' : qualBox(l))
-    + (ref || !(a.rooms || a.budget || (a.must || []).length) ? '' : '<h3>מה סימן בשאלון</h3><div class="grid2">' + ansRows(a) + '</div>' + fitBox(l))
+    + (ref || !(a.rooms || a.budget || (a.must || []).length) ? (!ref && a.now ? '<h3>מה סימן בטופס</h3><div class="grid2">' + ansRows({ now: a.now }) + '</div>' + (a.now === 'sell' ? '<div class="do">🔑 צריך למכור כדי לקנות: הוא גם מוכר פוטנציאלי. לשאול בשיחה על הדירה שלו.</div>' : '') : '') : '<h3>מה סימן בשאלון</h3><div class="grid2">' + ansRows(a) + '</div>' + fitBox(l))
     + (ref ? '' : l.single
       ? '<h3>עמוד הנכס שנשלח לו</h3><ul class="matches"><li>' + esc(propLabel(l.single)) + (l.singleTour ? ' · <b style="color:var(--amber)">ביקש לראות</b>' : '') + '</li></ul>'
         + (matches ? '<h3>עוד דירות במלאי שמתאימות לו (לא נשלחו, להציע בטלפון)</h3><ul class="matches">' + matches + '</ul>' : '')
