@@ -378,6 +378,12 @@ table.shp-t tr.dnc td{color:var(--text2)}
 ::-webkit-scrollbar-thumb{background:rgba(194,21,28,.3);border-radius:10px}
 ::-webkit-scrollbar-thumb:hover{background:rgba(194,21,28,.55)}
 
+/* יד ראשונה · פיקוס יפו (דניאלה 07/12): משתמשת בעיצוב של שיחות הבוט */
+#fhCardOv{z-index:230}
+.fh-eq{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap;background:#f1f1f1;color:#555}
+.fh-eq.yes{background:rgba(31,143,78,.13);color:#17703c}
+.fh-acts a{font-weight:700;color:var(--accent);text-decoration:none;margin-inline-end:10px;white-space:nowrap}
+.fh-note{color:var(--text2);font-size:12.5px}
 /* שיחות הבוט (גל 27/11): הלשונית של הבוט הטלפוני. משתמשת בעיצוב של מחזור משכל, ומוסיפה מדדים ותגיות סטטוס */
 #botCardOv{z-index:230}
 .bot-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin:0 0 10px}
@@ -448,9 +454,10 @@ table.shp-t tr.dnc td{color:var(--text2)}
   </div>
 </header>
 <div class="dtabs" role="navigation" aria-label="המאגרים">
-  <button type="button" class="dtab on" id="tabKadima" aria-current="page" onclick="closeSehelTab();closeBotTab()">קדימה צורן</button>
-  <button type="button" class="dtab" id="tabPool" onclick="closeBotTab();openSehelPool()">מחזור משכל</button>
-  <button type="button" class="dtab" id="tabBot" onclick="openBotTab()">שיחות הבוט</button>
+  <button type="button" class="dtab on" id="tabKadima" aria-current="page" onclick="closeSehelTab();closeBotTab();closeFhTab()">קדימה צורן</button>
+  <button type="button" class="dtab" id="tabPool" onclick="closeBotTab();closeFhTab();openSehelPool()">מחזור משכל</button>
+  <button type="button" class="dtab" id="tabBot" onclick="closeFhTab();openBotTab()">שיחות הבוט</button>
+  <button type="button" class="dtab" id="tabFh" onclick="closeBotTab();openFhTab()">יד ראשונה</button>
   <a class="dtab" href="yad2/">נכסי יד שנייה</a>
 </div>
 
@@ -879,6 +886,29 @@ table.shp-t tr.dnc td{color:var(--text2)}
 <div class="modal shp-card" id="botCard"></div>
 </div>
 
+<!-- יד ראשונה · פיקוס יפו (דניאלה 07/12) -->
+<div class="overlay" id="fhOv" onclick="bgClose(event,'fhOv')">
+<div class="modal shp-modal">
+  <h2>יד ראשונה <button class="modal-close" onclick="closeOv('fhOv')">✕</button></h2>
+  <p class="tr-note">לידים של פרויקטי יד ראשונה. כרגע: <b>פיקוס יפו</b>, וובינר ההשקעות ביפו. כל מי שנרשם בדף נכנס לכאן תוך שניות, ותום ודניאלה מקבלים מייל. <b>"חדשים"</b> = עוד אף אחד לא עדכן סטטוס. המאגר נפרד לגמרי מקדימה צורן: לא בדוח הבוקר, לא בסמוב, ושום הודעה אוטומטית לא יוצאת לליד.</p>
+  <div id="fhTestBan"></div>
+  <div class="bot-kpis" id="fhKpis"></div>
+  <div class="bot-stamp" id="fhStamp"></div>
+  <div class="shp-chips" id="fhChips"></div>
+  <div class="tr-top">
+    <input class="search" id="fhQ" placeholder="חיפוש לפי שם, טלפון או מייל" oninput="fhSearch()" style="max-width:300px">
+    <select class="sel" id="fhSrc" onchange="fhLoad(true)" style="width:auto;font-size:13px"><option value="">כל הפרויקטים</option></select>
+    <select class="sel" id="fhSort" onchange="fhLoad(true)" style="width:auto;font-size:13px"><option value="signup">תאריך הרשמה</option><option value="upd">עודכן לאחרונה</option><option value="name">שם</option></select>
+    <button class="btn btn-outline btn-sm" onclick="fhLoad(true)">רענון</button>
+    <label class="bot-envsw"><input type="checkbox" id="fhEnvT" onchange="fhEnv=this.checked?'test':'live';fhLoad(true)"> לידי בדיקה</label>
+  </div>
+  <div id="fhBody"><div class="shp-load">טוען...</div></div>
+</div>
+</div>
+<div class="overlay" id="fhCardOv" onclick="bgClose(event,'fhCardOv')">
+<div class="modal shp-card" id="fhCard"></div>
+</div>
+
 <!-- WHATSAPP MODAL -->
 <div class="overlay" id="waOv" onclick="bgNudge(event,'waOv')">
 <div class="modal wa-modal">
@@ -1097,6 +1127,7 @@ async function enterApp(){
   if(ME&&ME.role==='broker'){location.replace('yad2/');return;}
   // מיכל (תפקיד lands, גל 10/11) בלי נכסי יד שנייה: השרת חוסם, וכאן רק מסתירים את הלשונית.
   {const t=document.querySelector('.dtabs a[href="yad2/"]');if(t)t.style.display=(ME&&ME.role==='lands')?'none':'';}
+  {const t=document.getElementById('tabFh');if(t)t.style.display=(ME&&ME.role==='lands')?'none':'';}
   loginMsg('טוען נתונים...');
   sessionPass='server';
   await loadData();
@@ -3238,6 +3269,104 @@ async function saveBot(){
     document.getElementById('botSaved').textContent='נשמר '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
     const row=botRows.find(x=>x.phone===c.phone);if(row){row.team_status=j.lead.team_status;row.rem_at=j.lead.rem_at;botRender();}
   }catch(e){b.disabled=false;b.textContent='שמירה';toast('השמירה נכשלה. שום דבר לא נמחק, נסו שוב.',6000);console.warn('bot save',e);}
+}
+
+// ═══════════ יד ראשונה · פיקוס יפו (דניאלה 07/12) ═══════════
+// הלידים נקלטים בוורקר (POST /fh/lead, מפתח FH_KEY). כאן רק קוראים (/fh/leads, /fh/lead, /fh/stats) ומעדכנים את עבודת הצוות (/fh/lead/edit).
+const FH_TEAM={new:'חדש',contacted:'נוצר קשר',noanswer:'לא ענה',relevant:'רלוונטי',meeting:'נקבעה פגישה',not_relevant:'לא רלוונטי'};
+const FH_TABS=[['new','חדשים'],['equity','עם הון עצמי'],['progress','בטיפול'],['meeting','נקבעה פגישה'],['all','הכל'],['notrel','לא רלוונטי']];
+const FH_MS=[['contactedAt','נוצר קשר'],['relevantAt','רלוונטי'],['meetingAt','פגישה']];
+let fhEnv='live',fhTab='new',fhRows=[],fhTotal=0,fhCounts={},fhStats=null,fhSeq=0,fhQT=null,fhCur=null;
+function fhEq(v){return v==='yes'?'<span class="fh-eq yes">כן</span>':v==='no'?'<span class="fh-eq">לא</span>':'<span class="fh-note">לא צוין</span>';}
+function fhTel(p){return p?'972'+String(p).replace(/^0/,''):'';}
+function openFhTab(){closeSehelTab();document.getElementById('fhOv').classList.add('open');fhLoad(true);}
+function closeFhTab(){const o=document.getElementById('fhOv');if(o)o.classList.remove('open');}
+(function(){const ov=document.getElementById('fhOv'),tk=document.getElementById('tabKadima'),tp=document.getElementById('tabPool'),tf=document.getElementById('tabFh'),so=document.getElementById('shpOv'),bo=document.getElementById('botOv');if(!ov||!tk||!tf)return;
+  const tabs=tk.parentElement;
+  const sync=()=>{const o=ov.classList.contains('open'),other=(so&&so.classList.contains('open'))||(bo&&bo.classList.contains('open'));tf.classList.toggle('on',o);
+    if(o){tk.classList.remove('on');tp&&tp.classList.remove('on');tf.setAttribute('aria-current','page');tk.removeAttribute('aria-current');
+      tabs.style.position='relative';tabs.style.zIndex='210';ov.style.paddingTop=Math.max(16,Math.round(tabs.getBoundingClientRect().bottom)+8)+'px';}
+    else{tf.removeAttribute('aria-current');ov.style.paddingTop='';if(!other){tk.classList.add('on');tk.setAttribute('aria-current','page');tabs.style.zIndex='';}}};
+  new MutationObserver(sync).observe(ov,{attributes:true,attributeFilter:['class']});sync();})();
+function fhSearch(){clearTimeout(fhQT);fhQT=setTimeout(()=>fhLoad(true),300);}
+function fhSetTab(t){fhTab=t;fhLoad(true);}
+async function fhLoad(reset){
+  const seq=++fhSeq,b=document.getElementById('fhBody');
+  if(reset){fhRows=[];b.innerHTML='<div class="shp-load">טוען את הלידים...</div>';}
+  const qs=new URLSearchParams({env:fhEnv,tab:fhTab,q:document.getElementById('fhQ').value.trim(),source:document.getElementById('fhSrc').value,sort:document.getElementById('fhSort').value,offset:String(fhRows.length),limit:'100'});
+  try{
+    const [lr,sr]=await Promise.all([fetch(`${WORKER_URL}/fh/leads?${qs}`,{headers:authH(),cache:'no-store'}),reset?fetch(`${WORKER_URL}/fh/stats?env=${fhEnv}`,{headers:authH(),cache:'no-store'}):null]);
+    if(!lr.ok)throw new Error('http '+lr.status);
+    const j=await lr.json();if(seq!==fhSeq)return;
+    fhRows=fhRows.concat(j.rows||[]);fhTotal=j.total||0;fhCounts=j.counts||{};
+    const ss=document.getElementById('fhSrc'),cur=ss.value;
+    ss.innerHTML='<option value="">כל הפרויקטים</option>'+(j.sources||[]).map(x=>`<option value="${esc(x.source)}">${esc(x.source)} (${botN(x.n)})</option>`).join('');ss.value=cur;
+    if(sr&&sr.ok)fhStats=(await sr.json()).stats||{};
+    fhRender();
+  }catch(e){if(seq!==fhSeq)return;b.innerHTML='<div class="shp-load">לא הצלחתי לטעון את הלידים. נסו שוב בעוד רגע.</div>';console.warn('fh load',e);}
+}
+function fhRender(){
+  const S=fhStats||{},test=fhEnv==='test';
+  document.getElementById('fhTestBan').innerHTML=test?`<div class="bot-ban-test"><span><b>מצב בדיקה:</b> לידי בדיקה בלבד (שם עם "בדיקה" או test=1). הם לא מופיעים במצב הרגיל, והמייל עליהם הולך רק לגל.</span><button class="btn btn-outline btn-sm" onclick="fhClearTest()">מחיקת כל לידי הבדיקה</button></div>`:'';
+  const pct=(a,b)=>b?Math.round(a*100/b)+'%':'—';
+  const k=[[botN(S.leads),'נרשמו'+(S.today?` · ${botN(S.today)} היום`:'')],[botN(S.equity_yes),'עם הון עצמי ('+pct(S.equity_yes,S.leads)+')'],[botN(S.waiting),'חדשים, עוד לא טופלו',S.waiting>0],[botN(S.contacted),'נוצר קשר'],[botN(S.relevant),'רלוונטיים'],[botN(S.meetings),'פגישות']];
+  document.getElementById('fhKpis').innerHTML=k.map(([v,t,w])=>`<div class="bot-kpi${w?' warn':''}"><b>${v}</b><span>${esc(t)}</span></div>`).join('');
+  document.getElementById('fhStamp').innerHTML=S.last_at?'ליד אחרון נכנס '+botDt(S.last_at):'עוד לא נכנס ליד';
+  document.getElementById('fhChips').innerHTML=FH_TABS.map(([t,v])=>`<button class="${t===fhTab?'on':''}" onclick="fhSetTab('${t}')">${esc(v)}<b>${botN(fhCounts[t])}</b></button>`).join('');
+  const b=document.getElementById('fhBody');
+  if(!fhRows.length){b.innerHTML=`<div class="shp-load">${!S.leads?(test?'עוד לא נשלחו לידי בדיקה.':'עוד לא נכנסו לידים. החיבור מוכן: ברגע שמישהו יירשם בדף, הוא יופיע כאן תוך שניות.'):'אין לידים בלשונית הזו.'}</div>`;return;}
+  const rows=fhRows.map(r=>{const tel=fhTel(r.phone);
+    return `<tr onclick="openFh('${esc(r.phone)}','${esc(r.source)}')"><td data-label="שם">${esc(r.name||'ללא שם')}</td><td data-label="טלפון" class="fh-acts" onclick="event.stopPropagation()"><a href="tel:${esc(r.phone)}" style="direction:ltr">${esc(r.phone)}</a><a href="https://wa.me/${tel}" target="_blank" rel="noopener">וואטסאפ</a></td><td data-label="מייל" style="direction:ltr;text-align:right">${esc(r.email||'')}</td><td data-label="נרשם">${botDt(r.signup_at||r.created_at)}${r.submissions>1?` · ${r.submissions} פעמים`:''}</td><td data-label="הון עצמי">${fhEq(r.equity)}</td><td data-label="מקור">${esc(r.source||'')}</td><td data-label="סטטוס"><span class="bot-team ${esc(r.team_status)}">${esc(FH_TEAM[r.team_status]||r.team_status)}</span></td><td data-label="הערה אחרונה" class="shp-wide fh-note">${esc(r.last_note||'')}</td></tr>`;}).join('');
+  b.innerHTML=`<div class="shp-count">מציג ${botN(fhRows.length)} מתוך ${botN(fhTotal)}</div><div class="tr-wrap"><table class="shp-t"><thead><tr><th>שם</th><th>טלפון</th><th>מייל</th><th>נרשם</th><th>הון עצמי</th><th>מקור</th><th>סטטוס</th><th>הערה אחרונה</th></tr></thead><tbody>${rows}</tbody></table></div>`+(fhTotal>fhRows.length?`<div style="text-align:center;margin:12px 0"><button class="btn btn-outline btn-sm" onclick="fhLoad(false)">הצג עוד ${botN(Math.min(100,fhTotal-fhRows.length))}</button></div>`:'');
+}
+async function fhClearTest(){
+  if(!confirm('למחוק את כל לידי הבדיקה? הלידים האמיתיים לא נפגעים.'))return;
+  try{const r=await fetch(`${WORKER_URL}/fh/test-clear`,{method:'POST',headers:authH()});const j=await r.json();if(!r.ok||!j.ok)throw new Error('http '+r.status);toast(`נמחקו ${botN(j.deleted)} לידי בדיקה`,4000);fhLoad(true);}
+  catch(e){toast('המחיקה נכשלה, נסו שוב',5000);}
+}
+async function openFh(phone,source){
+  const c=document.getElementById('fhCard');fhCur={phone,source};
+  c.innerHTML=`<h2>טוען... <button class="modal-close" onclick="closeOv('fhCardOv')">✕</button></h2>`;
+  document.getElementById('fhCardOv').classList.add('open');
+  try{
+    const r=await fetch(`${WORKER_URL}/fh/lead?env=${fhEnv}&phone=${encodeURIComponent(phone)}&source=${encodeURIComponent(source)}`,{headers:authH(),cache:'no-store'});
+    if(!r.ok)throw new Error('http '+r.status);
+    const j=await r.json();if(!fhCur||fhCur.phone!==phone)return;
+    fhCur={phone,source,lead:j.lead};fhCardR();
+  }catch(e){c.innerHTML=`<h2>לא נטען <button class="modal-close" onclick="closeOv('fhCardOv')">✕</button></h2><div class="shp-load">לא הצלחתי לטעון את הכרטיס. סגרו ופתחו שוב.</div>`;}
+}
+function fhCardR(){
+  const l=fhCur.lead,rec=l.rec||{},tel=fhTel(l.phone),u=l.utm||{};
+  const meta=[fhEq(l.equity)+' <span class="fh-note">הון עצמי</span>',`<a href="tel:${esc(l.phone)}" style="direction:ltr">${esc(l.phone)}</a> <a href="https://wa.me/${tel}" target="_blank" rel="noopener">וואטסאפ</a>`,l.email?`<a href="mailto:${esc(l.email)}" style="direction:ltr">${esc(l.email)}</a>`:'',`<span>נרשם ${botDt(l.signup_at||l.created_at)}${l.submissions>1?` · ${l.submissions} פעמים`:''}</span>`,`<span>${esc(l.source||'')}</span>`].filter(Boolean).join('');
+  const ms=rec.milestones||{},msTxt=FH_MS.filter(([k])=>ms[k]).map(([k,t])=>`<b>${t}</b> ${botDt(ms[k])}`).join(' · ');
+  const src=[['קמפיין',l.campaign_source],...Object.entries(u).map(([k,v])=>[k,v]),...Object.entries(rec.extra||{}).map(([k,v])=>[k,v])].filter(([,v])=>v);
+  const notes=(rec.notes||[]).map(n=>`<div class="shp-it"><span class="d">${botDt(n.at)} · ${esc(n.by||'')}</span>${esc(n.t)}</div>`).join('');
+  const logH=(rec.log||[]).map(n=>`<div class="shp-it"><span class="d">${botDt(n.at)} · ${esc(n.by||'')}</span>${esc(n.t)}</div>`).join('');
+  document.getElementById('fhCard').innerHTML=`<h2>${esc(l.name||'ללא שם')} <button class="modal-close" onclick="closeOv('fhCardOv')">✕</button></h2><div class="shp-meta">${meta}</div>${msTxt?`<div class="bot-ms">עבר: ${msTxt}</div>`:''}
+  <div class="shp-edit"><div class="row"><select id="fhSt">${Object.entries(FH_TEAM).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></div>
+  <textarea id="fhNote" placeholder="הערה: מה נאמר בשיחה, מה סוכם. חובה כשמשנים סטטוס" maxlength="3000"></textarea>
+  <div class="row"><button class="btn btn-primary btn-sm" id="fhSave" onclick="saveFh()">שמירה</button><span class="tr-k" id="fhSaved"></span><span class="bot-err" id="fhErr"></span></div></div>
+  ${botSec('ההערות שלנו',notes)}${botSec('מאיפה הגיע',src.length?`<div class="bot-facts">${src.map(([k,v])=>`<div><span>${esc(k)}</span>${esc(v)}</div>`).join('')}</div>`:'')}${botSec('היסטוריה',logH)}`;
+  document.getElementById('fhSt').value=l.team_status||'new';
+}
+async function saveFh(){
+  const c=fhCur;if(!c||!c.lead)return;
+  const b=document.getElementById('fhSave'),err=document.getElementById('fhErr');err.textContent='';
+  const st=document.getElementById('fhSt').value,note=document.getElementById('fhNote').value.trim();
+  if(st!==c.lead.team_status&&!note){err.textContent='כדי לשנות סטטוס צריך לכתוב הערה: מה נאמר בשיחה';document.getElementById('fhNote').focus();return;}
+  if(st===c.lead.team_status&&!note){err.textContent='אין מה לשמור: כתבו הערה או שנו סטטוס';return;}
+  const body={env:fhEnv,phone:c.phone,source:c.source};
+  if(st!==c.lead.team_status)body.team_status=st;
+  if(note)body.note=note;
+  b.disabled=true;b.textContent='שומר...';
+  try{
+    const r=await fetch(`${WORKER_URL}/fh/lead/edit`,{method:'POST',headers:authH({'Content-Type':'application/json'}),body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok)throw new Error(j.msg||j.error||('http '+r.status));
+    c.lead=j.lead;fhCardR();
+    document.getElementById('fhSaved').textContent='נשמר '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+    const row=fhRows.find(x=>x.phone===c.phone&&x.source===c.source);if(row){row.team_status=j.lead.team_status;row.last_note=((j.lead.rec||{}).notes||[{}])[0].t||row.last_note;fhRender();}
+  }catch(e){b.disabled=false;b.textContent='שמירה';toast('השמירה נכשלה. שום דבר לא נמחק, נסו שוב.',6000);console.warn('fh save',e);}
 }
 
 let trData=null;
