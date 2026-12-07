@@ -497,7 +497,7 @@ function openCard(l){
       + '<div class="kv"><small>נכנס</small><b>' + esc(when(l.ts)) + '</b></div><div class="kv"><small>וואטסאפ</small><b>' + esc((l.wa && WA[l.wa.state]) || '') + '</b></div>' + (l.n1 ? '<div class="kv"><small>נדל״ן וואן</small><b>' + esc(N1[l.n1.state] || l.n1.state) + '</b></div>' : ''))
     + '</div>'
     + (ref ? '' : qualBox(l))
-    + (ref || !(a.rooms || a.budget || (a.must || []).length) ? (!ref && a.now ? '<h3>מה סימן בטופס</h3><div class="grid2">' + ansRows({ now: a.now }) + '</div>' + (a.now === 'sell' ? '<div class="do">🔑 צריך למכור כדי לקנות: הוא גם מוכר פוטנציאלי. לשאול בשיחה על הדירה שלו.</div>' : '') : '') : '<h3>מה סימן בשאלון</h3><div class="grid2">' + ansRows(a) + '</div>' + fitBox(l))
+    + (ref || !(a.rooms || a.budget || (a.must || []).length) ? (!ref && a.now ? '<h3>מה סימן בטופס</h3><div class="grid2">' + ansRows({ now: a.now }) + '</div>' + (a.now === 'sell' ? '<div class="do">🔑 צריך למכור כדי לקנות: הוא גם מוכר פוטנציאלי. לשאול בשיחה על הדירה שלו.</div>' : '') : '') : '<h3>מה סימן ' + (fromForm(l) ? 'בטופס' : 'בשאלון') + '</h3><div class="grid2">' + ansRows(a) + '</div>' + fitBox(l))   // 07/12 לילה: גם ליד מטופס מטא עונה עכשיו על חדרים ותקציב
     + (ref ? '' : l.single
       ? '<h3>עמוד הנכס שנשלח לו</h3><ul class="matches"><li>' + esc(propLabel(l.single)) + (l.singleTour ? ' · <b style="color:var(--amber)">ביקש לראות</b>' : '') + '</li></ul>'
         + (matches ? '<h3>עוד דירות במלאי שמתאימות לו (לא נשלחו, להציע בטלפון)</h3><ul class="matches">' + matches + '</ul>' : '')
