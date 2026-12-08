@@ -49,6 +49,8 @@ main{padding:12px 16px 40px;max-width:1280px;margin:0 auto}
 .tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#F2F3F5;color:#333;white-space:nowrap}
 .tag.qa{background:#fff4e5;color:var(--amber)}
 .tag.ret{background:#eaf1ff;color:var(--blue)}
+.tag.ret.hot{background:var(--blue);color:#fff}   /* 08/12 גל: ליד שחזר ב־72 השעות האחרונות */
+.retbox{background:#eaf1ff;border-radius:12px;padding:10px 12px;margin:10px 0}.retbox ul{margin:6px 0 4px;padding-inline-start:18px}.retbox li{margin:4px 0}
 .tag.ms{background:#e8f5ee;color:var(--green)}
 .tag.late{background:#fdecec;color:var(--red2)}
 .tag.fit{background:#e8f5ee;color:var(--green);font-weight:800}
@@ -295,12 +297,22 @@ function qualBox(l){
   return '<h3>3 השאלות · עדיפות: ' + esc(RANKS[q.rank] || '') + '</h3><div class="grid2">' + kv('תקציב מול המחיר', QL.price[q.price])
     + kv('חובה בבית', (q.must || []).map(function(k){ return QL.must[k] || k; }).join(', ')) + kv('פער מול הדירה', (q.gaps || []).join(', ') || 'אין') + kv('מוכנות', QL.money[q.money]) + '</div>';
 }
+// 08/12 (גל: "נכנס ליד חוזר, ברכה, ולא מסומן שהיא נכנסה שוב"): השרת שומר returns + lastSeenAt, והדשבורד מציג אותם
+function lastRet(l){ var r = l.returns || []; return r.length ? r[r.length - 1].at : ''; }
+function lastIn(l){ return Date.parse(lastRet(l) || l.ts) || 0; }
+function retTag(l){ var r = l.returns || []; if (!r.length) return ''; var hot = Date.now() - Date.parse(lastRet(l)) < 72 * 3600e3;
+  return '<span class="tag ret' + (hot ? ' hot' : '') + '">🔁 חזר' + (r.length > 1 ? ' ' + r.length + '×' : '') + ' · ' + esc(when(lastRet(l))) + '</span>'; }
+function retBox(l){ var r = l.returns || []; if (!r.length) return '';
+  return '<div class="retbox"><b>🔁 הליד חזר והשאיר פרטים שוב' + (r.length > 1 ? ' (' + r.length + ' פעמים)' : '') + '</b><ul>' + r.slice().reverse().map(function(x){
+    var src = (x.utm && x.utm.content) || (x.meta ? 'טופס פייסבוק' : 'השאלון באתר'), a = x.answers || {};
+    var ans = [a.rooms && ((ANS.rooms || {})[a.rooms] || a.rooms), a.budget && ((ANS.budget || {})[a.budget] || a.budget)].filter(Boolean).join(' · ');
+    return '<li>' + esc(when(x.at)) + ' · ' + esc(x.prop ? propLabel(x.prop) : '') + ' · ' + esc(src) + (ans ? ' · ' + esc(ans) : '') + '</li>'; }).join('') + '</ul><small>מתעניין שוב = זמן טוב להתקשר.</small></div>'; }
 function rowHtml(l){
   var ms = Object.keys(MS).filter(function(k){ return l.milestones && l.milestones[k]; }).map(function(k){ return '<span class="tag ms">' + MS[k] + '</span>'; }).join('');
-  var tags = (l.qa ? '<span class="tag qa">ליד בדיקה</span>' : '') + ((l.returns || []).length ? '<span class="tag ret">חזר ' + l.returns.length + '×</span>' : '')
+  var tags = (l.qa ? '<span class="tag qa">ליד בדיקה</span>' : '') + retTag(l)
     + (lateNew(l) ? '<span class="tag late">עברה שעה בלי טיפול</span>' : '') + (l.wa && WA[l.wa.state] ? '<span class="tag' + (l.wa.state === 'error' ? ' late' : '') + '">' + WA[l.wa.state] + '</span>' : '')
     + (l.n1 && l.n1.state === 'error' ? '<span class="tag late">נדל״ן וואן נכשל</span>' : '') + fitTag(l) + testTag(l) + qualTag(l) + (mustSell(l) ? '<span class="tag sell">🔑 צריך למכור</span>' : '') + ms;   // גל 09/11: תקלה נראית בכרטיס, וגם מייל לגל
-  return '<div class="row" tabindex="0" data-id="' + esc(l.id) + '"><div class="nm"><b>' + esc(l.displayName || l.name) + '</b><small>' + esc(when(l.ts)) + '</small></div>'
+  return '<div class="row" tabindex="0" data-id="' + esc(l.id) + '"><div class="nm"><b>' + esc(l.displayName || l.name) + '</b><small>' + esc(when(l.ts)) + (lastRet(l) ? ' · 🔁 חזר ' + esc(when(lastRet(l))) : '') + '</small></div>'
     + '<div class="sr">' + esc(l.kind === 'referral' ? 'מחפש ב' + (l.areaText || 'אזור אחר') : (l.search || '')) + '<div class="tags">' + tags + '</div></div>'
     + '<div class="src"><small>' + esc(l.propLabel ? 'מהמודעה של ' + l.propLabel : (l.kind === 'referral' ? 'הפניה' : 'כניסה ישירה')) + '</small></div>'
     + '<span class="st ' + esc(l.status) + '">' + esc(STATUSES[l.status] || l.status) + '</span></div>';
@@ -310,7 +322,7 @@ function renderLeads(m){
   var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
   var isToday = function(l){ return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(l.ts)) === today; };
   var k = '<div class="kpis">'
-    + '<div class="kpi"><b>' + real.filter(isToday).length + '</b><span>לידים היום</span></div>'
+    + '<div class="kpi"><b>' + real.filter(isToday).length + '</b><span>לידים היום' + (real.filter(function(l){ return lastRet(l) && isToday({ ts: lastRet(l) }); }).length ? ' · +' + real.filter(function(l){ return lastRet(l) && isToday({ ts: lastRet(l) }); }).length + ' חזרו' : '') + '</span></div>'
     + '<div class="kpi' + (real.filter(lateNew).length ? ' warn' : '') + '"><b>' + real.filter(lateNew).length + '</b><span>חדשים שעברה שעה בלי טיפול</span></div>'
     + '<div class="kpi"><b>' + real.filter(function(l){ return l.milestones && l.milestones.tourReqAt; }).length + '</b><span>ביקשו סיור</span></div>'
     + '<div class="kpi"><b>' + real.filter(function(l){ return l.milestones && l.milestones.touredAt; }).length + '</b><span>הגיעו לסיור</span></div>'
@@ -319,7 +331,7 @@ function renderLeads(m){
   var props = '<option value="">כל המודעות</option>' + ['kr', 'dv', 'bz'].concat(PROPS.map(function(p){ return p.key; })).filter(function(v, i, a){ return a.indexOf(v) === i; })
     .filter(function(k2){ return all.some(function(l){ return l.prop === k2; }); }).map(function(k2){ return '<option value="' + esc(k2) + '"' + (F.prop === k2 ? ' selected' : '') + '>' + esc(propLabel(k2)) + '</option>'; }).join('');
   if (Object.keys(TESTS).length) props += [['b', 'טסט ב׳ · טופס (כל הנכסים)'], ['a', 'א׳ · אתר (כל הנכסים)']].map(function(o){ return '<option value="test:' + o[0] + '"' + (F.prop === 'test:' + o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
-  var list = all.filter(function(l){
+  var list = all.slice().sort(function(x, y){ return lastIn(y) - lastIn(x); }).filter(function(l){   // 08/12 גל: ליד שחזר עולה לראש הרשימה
     if (F.st && l.status !== F.st) return false; if (F.sell && !mustSell(l)) return false; if (F.prop && (F.prop.indexOf('test:') === 0 ? !testHit(l, F.prop.slice(5)) : l.prop !== F.prop)) return false;
     if (F.q) { var t = (l.name + ' ' + (l.displayName || '') + ' ' + l.phone + ' ' + (l.search || '')).toLowerCase(); if (t.indexOf(F.q.toLowerCase()) < 0) return false; }
     return true;
@@ -486,7 +498,7 @@ function openCard(l){
   var hist = (l.history || []).slice().reverse().map(function(h){ return '<li>' + esc(h.text) + '<small>' + esc(when(h.at)) + (h.by && h.by !== 'system' ? ' · ' + esc(h.by) : '') + '</small></li>'; }).join('');
   $('#md').innerHTML = '<button class="x" id="mx" aria-label="סגירה">×</button>'
     + '<h2 id="mdTitle">' + esc(l.displayName || l.name) + (l.qa ? ' <span class="tag qa">ליד בדיקה</span>' : '') + '</h2>'
-    + '<div class="tags" style="margin-top:6px"><span class="st ' + esc(l.status) + '">' + esc(STATUSES[l.status] || l.status) + '</span>' + testTag(l) + ms + '</div>'
+    + '<div class="tags" style="margin-top:6px"><span class="st ' + esc(l.status) + '">' + esc(STATUSES[l.status] || l.status) + '</span>' + retTag(l) + testTag(l) + ms + '</div>' + retBox(l)
     + '<div class="act"><a class="call" href="tel:' + esc(l.phone) + '">חייג ' + esc(l.phone) + '</a><a class="wa" href="https://wa.me/' + esc(intl(l.phone)) + '" target="_blank" rel="noopener">וואטסאפ</a>'
     + '<a class="smv" href="https://studio-ui.admin.smoove.io/whatsapp-chat" target="_blank" rel="noopener" data-phone="' + esc(l.phone) + '" title="פותח את הצ׳אט בסמוב ומעתיק את הטלפון. להדביק בחיפוש איש קשר">השיחה בסמוב</a>'
     + (l.code ? '<a class="lnk" href="https://land.tom-harush.co.il/dira/m/?c=' + esc(l.code) + '" target="_blank" rel="noopener">הדף האישי שלו</a>' : '') + '</div>'
