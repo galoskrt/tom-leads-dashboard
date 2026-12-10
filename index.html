@@ -3218,7 +3218,7 @@ function botQuick(k){   // תזכורת בלחיצה אחת, ונשמרת מיד
 }
 function botHotList(now){
   return `<div class="bot-hl">${botRows.map(r=>{
-    const since=r.hot_at||r.first_call_at,mins=(Date.now()-new Date(since).getTime())/60000,waiting=r.team_status==='new',m=r.match||{};
+    const since=r.hot_seen_at||r.hot_at||r.first_call_at,mins=(Date.now()-new Date(since).getTime())/60000,waiting=r.team_status==='new',m=r.match||{};
     const wt=waiting?`<span class="wt${mins>1440?' late':''}">מחכה ${botAgo(since)}</span>`:`<span class="wt">${esc(BOT_TEAM[r.team_status]||r.team_status)}</span>`;
     const want=[r.looking_for,r.area,r.budget].filter(Boolean).map(esc).join(' · ')||esc(r.summary||'');
     const cb=r.cb?`<span class="cb">ביקש שיחזרו${r.cb_time?': '+esc(r.cb_time):''}</span> `:'';
@@ -3314,7 +3314,7 @@ function botCard(){
     return `<div class="bot-call"><div class="d">${botDt(x.called_at||x.received_at)} · ${esc(BOT_OUT[x.outcome]||x.outcome||'בלי תוצאה')}${x.relevance?' · '+botPill(x.relevance):''}${botDur(x.duration_sec)?' · '+botDur(x.duration_sec):''}</div>${x.summary&&x!==last?esc(x.summary):''}${/^https?:\/\//i.test(x.recording_url||'')?`<audio controls preload="none" src="${esc(x.recording_url)}"></audio>`:''}${x.transcript?`<details><summary>תמלול מלא</summary><pre>${esc(x.transcript)}</pre></details>`:''}${ex}</div>`;}).join('');
   const notes=(rec.notes||[]).map(n=>`<div class="shp-it"><span class="d">${botDt(n.at)} · ${esc(n.by||'')}</span>${esc(n.t)}</div>`).join('');
   const logH=(rec.log||[]).map(n=>`<div class="shp-it"><span class="d">${botDt(n.at)} · ${esc(n.by||'')}</span>${esc(n.t)}</div>`).join('');
-  const hotBan=!dnc&&(l.bot_status==='hot'||l.cb)?`<div class="bot-hot-ban">🔥 ליד חם${l.cb?' · ביקש שיחזרו אליו'+(l.cb_time?': '+esc(l.cb_time):''):''}${l.team_status==='new'?' · מחכה '+botAgo(l.hot_at||l.first_call_at):''}</div>`:'';
+  const hotBan=!dnc&&(l.bot_status==='hot'||l.cb)?`<div class="bot-hot-ban">🔥 ליד חם${l.cb?' · ביקש שיחזרו אליו'+(l.cb_time?': '+esc(l.cb_time):''):''}${l.team_status==='new'?' · מחכה '+botAgo(l.hot_seen_at||l.hot_at||l.first_call_at):''}</div>`:'';
   const h=new Date().getHours();
   const quick=`<div class="bot-quick">תזכורת בלחיצה: <button onclick="botQuick('1h')">בעוד שעה</button>${h<18?`<button onclick="botQuick('eve')">הערב ב־19:00</button>`:''}<button onclick="botQuick('tm')">מחר ב־10:00</button><button onclick="botQuick('2d')">בעוד יומיים</button>${rec.rem?`<button onclick="botQuick(null)">לבטל תזכורת</button>`:''}</div>`;
   document.getElementById('botCard').innerHTML=`<h2>${esc(l.name||'ללא שם')} <button class="modal-close" onclick="closeOv('botCardOv')">✕</button></h2>${hotBan}${bans}<div class="shp-meta">${meta}</div>${msTxt?`<div class="bot-ms">עבר: ${msTxt}</div>`:''}
