@@ -63,6 +63,15 @@ main{padding:12px 16px 40px;max-width:1280px;margin:0 auto}
 .st.tour_req,.st.tour_set{background:#fff4e5;color:var(--amber)}
 .st.toured,.st.offer,.st.deal{background:#e8f5ee;color:var(--green)}
 .st.not_relevant,.st.referred{color:var(--muted)}
+.st.talked_nofit{background:#eaf1ff;color:var(--blue)}
+/* 14/12: לשלוח היום (רצף 2) */
+.s2{background:#fff;border:1.5px solid #c9d9f5;border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.s2 h3{margin:0 0 4px;font-size:17px}.s2h{margin:0 0 10px;color:var(--muted);font-size:14px}
+.s2i{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.s2i:first-of-type{border-top:0;margin-top:0}
+.s2t{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:6px}.s2t small{color:var(--muted)}
+.s2i textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.5;padding:10px;border:1px solid var(--line2);border-radius:10px;resize:vertical}
+.s2a{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.s2a button{min-height:44px;padding:0 16px;border-radius:10px;border:0;font:inherit;font-weight:800;cursor:pointer}
+.s2wa{background:#25D366;color:#fff}.s2ok{background:#F2F3F5;color:var(--ink,#111)}.s2a button[disabled]{opacity:.6}
 .empty{background:#fff;border:1px dashed var(--line2);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
 /* ביצועים ועלויות לפי נכס (גל 12/11) */
 .rules{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px}
@@ -192,6 +201,7 @@ var NEXT = {
   na1: 'לנסות שוב בעוד כמה שעות. לא ענה? "אין מענה 2".',
   na2: 'לנסות שוב מחר, בשעה אחרת. לא ענה? "אין מענה 3".',
   na3: 'ניסיון אחרון. לשלוח לו וואטסאפ קצר מהנייד ולסמן מה קרה.',
+  talked_nofit: 'דיבר והנכס לא התאים. מחר תופיע לו הודעה ב"לשלוח היום" בראש הרשימה (ואחר כך ביום 3 וביום 6). לשלוח מהנייד וללחוץ "נשלח".',
   talked: 'לסכם מה הוא מחפש, לשאול מתי רוצה לעבור והאם צריך למכור דירה קודם, ולהציע סיור.',
   tour_req: 'הוא ביקש לראות דירה. להתקשר עכשיו ולקבוע סיור.',
   tour_set: 'לוודא יום לפני שהסיור עומד. אחרי הסיור לסמן "הגיע לסיור" או לחזור לתאם.',
@@ -318,6 +328,50 @@ function rowHtml(l){
     + '<div class="src"><small>' + esc(l.propLabel ? 'מהמודעה של ' + l.propLabel : (l.kind === 'referral' ? 'הפניה' : 'כניסה ישירה')) + '</small></div>'
     + '<span class="st ' + esc(l.status) + '">' + esc(STATUSES[l.status] || l.status) + '</span></div>';
 }
+/* ── 14/12 (גל): רצף 2. ליד שרז סימן "דיבר, הנכס לא התאים" מקבל 3 הודעות מהנייד של רז: יום 1, 3 ו־6 מהסימון.
+   כאן רק מוכנים הנוסחים ונספרים התורים. רז לוחץ "פתיחה בוואטסאפ", שולח, ואז "נשלח". שינוי סטטוס = יוצא מהרצף ── */
+var SEQ2_DAYS = { 1: 1, 2: 3, 3: 6 };
+function seq2Text(l, step){
+  var n = String(l.displayName || l.name || '').split(' ')[0], prop = l.singleLabel || l.propLabel || 'הדירה';
+  if (step === 1) return n + ', היה נעים לדבר 🙂\nהבנתי ש' + prop + ' לא מדויקת לצורך שלך. כדי שלא אשלח לך סתם, שלוש שאלות קצרות:\n\n1. כמה חדרים?\n2. עד איזה תקציב?\n3. מה חובה, ומה לא. (חניה, מעלית, קומה, מרפסת)?';
+  if (step === 2) return n + ', לפי מה שסיפרת, יש [נכס א׳] ששווה שתראה:\n[שורה אחת: מה החיים בו]\n[חדרים · מחיר]\n\nאשמח להראות לך תמונות ומידע רלוונטי\nהכל בקישור כאן למטה ↓\n[קישור לעמוד הנכס]';
+  return n + ', שאלה שלא שאלתי בשיחה:\nאתם גרים היום בדירה שבבעלותכם?\n\nהרבה מהקונים שלנו מוכרים ומחפשים לרכוש במקביל, ניהול מקצועי בין שתי העסקאות קובע כמה כסף נשאר לך בסוף בכיס.\n\nפגישה עם רז יכולה לשקף לך לא מעט על כמה הדירה שלך באמת שווה היום.\nאם זה רלוונטי, אשמח להציע אסטרטגיה לשיווק הנכס שלך. ובמקביל להתאמה מושלמת לצורך הבא שלך.\n\nאתם גרים היום בדירה שבבעלותכם?';
+}
+function seq2From(l){ var h = (l.history || []).filter(function(x){ return x.kind === 'status' && /דיבר, הנכס לא התאים/.test(x.text || ''); }); return h.length ? Date.parse(h[h.length - 1].at) : 0; }
+function seq2Due(l){
+  if (l.qa || l.status !== 'talked_nofit') return null;
+  var t0 = seq2From(l), s2 = l.seq2 || {}; if (!t0) return null;
+  var step = s2[3] ? 0 : s2[2] ? 3 : s2[1] ? 2 : 1; if (!step) return null;
+  var due = t0 + SEQ2_DAYS[step] * 864e5;
+  return Date.now() >= due ? { step: step, due: due } : null;
+}
+function seq2Html(){
+  var q = LEADS.map(function(l){ var d = seq2Due(l); return d ? { l: l, d: d } : null; }).filter(Boolean);
+  if (!q.length) return '';
+  return '<section class="s2"><h3>לשלוח היום · ' + q.length + ' ' + (q.length === 1 ? 'הודעה' : 'הודעות') + ' מרצף "דיבר, הנכס לא התאים"</h3>'
+    + '<p class="s2h">לערוך אם צריך (במיוחד מה שבסוגריים), לפתוח בוואטסאפ, לשלוח, ואז "נשלח".</p>'
+    + q.map(function(x){ var l = x.l, st = x.d.step;
+      return '<div class="s2i" data-id="' + esc(l.id) + '" data-step="' + st + '"><div class="s2t"><b>' + esc(l.displayName || l.name) + '</b><small>הודעה ' + st + ' מתוך 3 · ' + esc(l.singleLabel || l.propLabel || '') + '</small></div>'
+        + '<textarea rows="6">' + esc(seq2Text(l, st)) + '</textarea>'
+        + '<div class="s2a"><button type="button" class="s2wa">פתיחה בוואטסאפ</button><button type="button" class="s2ok">נשלח ✓</button></div><div class="msg"></div></div>'; }).join('') + '</section>';
+}
+function seq2Wire(m){
+  m.querySelectorAll('.s2i').forEach(function(box){
+    var id = box.dataset.id, step = Number(box.dataset.step), l = LEADS.find(function(x){ return x.id === id; });
+    box.querySelector('.s2wa').onclick = function(){ window.open('https://wa.me/' + intl(l.phone) + '?text=' + encodeURIComponent(box.querySelector('textarea').value), '_blank', 'noopener'); };
+    box.querySelector('.s2ok').onclick = function(){ var b = this, msg = box.querySelector('.msg'); b.disabled = true; msg.textContent = 'שומר...';
+      api('/yad2/seq2', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, step: step }) })
+        .then(function(j){ if (!j.ok) throw new Error('x'); return load(); }).catch(function(){ b.disabled = false; msg.className = 'msg err'; msg.textContent = 'לא נשמר. נסו שוב.'; }); };
+  });
+}
+/* 14/12: מצב השימור האוטומטי (3 הודעות מסמוב ללידים שלא ענו), לכרטיס */
+var NQA = { nofit: 'עוד לא ראה דירה שמתאימה', sell: 'צריך למכור קודם', money: 'מחכה למשכנתא / הון עצמי', start: 'רק מתחיל לבדוק', found: 'כבר מצא דירה', call: 'ביקש שיתקשרו', still: 'עדיין מחפש' };
+function nudgeKv(l){
+  var n = l.nudge; if (!n || (!n.sent && !n.ans && !n.stop && !n.ok)) return '';
+  var s = n.sent || {}, k = s[3] ? 3 : s[2] ? 2 : s[1] ? 1 : 0;
+  var t = n.ans ? 'ענה: ' + (NQA[n.ans.a] || n.ans.a) : n.stop ? 'לא בשימור (' + n.stop + ')' : k ? 'קיבל ' + k + ' מתוך 3 · אחרונה ' + when(s[k]) : 'אושר, עוד לא נשלחה הודעה';
+  return '<div class="kv"><small>שימור אוטומטי</small><b>' + esc(t) + '</b></div>';
+}
 function renderLeads(m){
   var all = LEADS.filter(function(l){ return l.kind !== 'referral'; }), real = all.filter(function(l){ return !l.qa; });
   var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
@@ -337,12 +391,13 @@ function renderLeads(m){
     if (F.q) { var t = (l.name + ' ' + (l.displayName || '') + ' ' + l.phone + ' ' + (l.search || '')).toLowerCase(); if (t.indexOf(F.q.toLowerCase()) < 0) return false; }
     return true;
   });
-  m.innerHTML = k + '<div class="bar"><input id="fq" placeholder="חיפוש לפי שם, טלפון או מה מחפש" value="' + esc(F.q) + '"><select id="fst">' + opts + '</select><select id="fprop">' + props + '</select><button type="button" id="fsell" class="fsell' + (F.sell ? ' on' : '') + '" aria-pressed="' + F.sell + '">🔑 צריך למכור (' + all.filter(mustSell).length + ')</button></div>'
+  m.innerHTML = seq2Html() + k + '<div class="bar"><input id="fq" placeholder="חיפוש לפי שם, טלפון או מה מחפש" value="' + esc(F.q) + '"><select id="fst">' + opts + '</select><select id="fprop">' + props + '</select><button type="button" id="fsell" class="fsell' + (F.sell ? ' on' : '') + '" aria-pressed="' + F.sell + '">🔑 צריך למכור (' + all.filter(mustSell).length + ')</button></div>'
     + (list.length ? '<div class="list">' + list.map(rowHtml).join('') + '</div>' : '<div class="empty">' + (all.length ? 'אין לידים שמתאימים לסינון.' : 'עוד אין לידים. ברגע שקונה ישאיר פרטים בשאלון, הוא יופיע כאן ותגיע התראה במייל.') + '</div>');
   $('#fq').oninput = function(e){ F.q = e.target.value; var p = e.target.selectionStart; renderLeads(m); var i = $('#fq'); i.focus(); i.setSelectionRange(p, p); };
   $('#fst').onchange = function(e){ F.st = e.target.value; renderLeads(m); };
   $('#fprop').onchange = function(e){ F.prop = e.target.value; renderLeads(m); };
   $('#fsell').onclick = function(){ F.sell = !F.sell; renderLeads(m); };
+  seq2Wire(m);
 }
 function renderRefs(m){
   var r = LEADS.filter(function(l){ return l.kind === 'referral'; });
@@ -507,7 +562,7 @@ function openCard(l){
     + '<h3>מה הוא מחפש</h3><div class="grid2">'
     + (ref ? '<div class="kv"><small>אזור</small><b>' + esc(l.areaText || 'אזור אחר') + '</b></div>'
       : '<div class="kv"><small>חיפוש</small><b>' + esc(l.search || '') + '</b></div><div class="kv"><small>הגיע מהמודעה של</small><b>' + esc(l.propLabel || 'כניסה ישירה') + '</b></div>'
-      + '<div class="kv"><small>נכנס</small><b>' + esc(when(l.ts)) + '</b></div><div class="kv"><small>וואטסאפ</small><b>' + esc((l.wa && WA[l.wa.state]) || '') + '</b></div>' + (l.n1 ? '<div class="kv"><small>נדל״ן וואן</small><b>' + esc(N1[l.n1.state] || l.n1.state) + '</b></div>' : ''))
+      + '<div class="kv"><small>נכנס</small><b>' + esc(when(l.ts)) + '</b></div><div class="kv"><small>וואטסאפ</small><b>' + esc((l.wa && WA[l.wa.state]) || '') + '</b></div>' + nudgeKv(l) + (l.n1 ? '<div class="kv"><small>נדל״ן וואן</small><b>' + esc(N1[l.n1.state] || l.n1.state) + '</b></div>' : ''))
     + '</div>'
     + (ref ? '' : qualBox(l))
     + (ref || !(a.rooms || a.budget || (a.must || []).length) ? (!ref && a.now ? '<h3>מה סימן ' + (l.qual && l.qual.now ? 'בעמוד הנכס' : 'בטופס') + '</h3><div class="grid2">' + ansRows(a.nowCity ? { now: a.now, nowCity: a.nowCity } : { now: a.now }) + '</div>' + (a.now === 'sell' ? '<div class="do">🔑 צריך למכור כדי לקנות: הוא גם מוכר פוטנציאלי. לשאול בשיחה על הדירה שלו.</div>' : '') : '') : '<h3>מה סימן ' + (fromForm(l) ? 'בטופס' : 'בשאלון') + '</h3><div class="grid2">' + ansRows(a) + '</div>' + (a.now === 'sell' ? '<div class="do">🔑 צריך למכור כדי לקנות: הוא גם מוכר פוטנציאלי, ליד לבלעדיות. לשאול בשיחה על הדירה שלו ולהציע הערכת שווי.</div>' : '') + fitBox(l))   // 07/12 לילה: גם ליד מטופס מטא עונה עכשיו על חדרים ותקציב
