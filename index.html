@@ -443,6 +443,10 @@ table.shp-t tr.dnc td{color:var(--text2)}
 .dtab{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-width:180px;min-height:52px;padding:0 26px;font-family:inherit;font-size:17px;font-weight:800;line-height:1;color:#0f1216;background:#fff;border:1px solid rgba(15,18,22,.14);border-bottom:4px solid #0f1216;border-radius:12px 12px 0 0;text-decoration:none;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
 .dtab:hover,.dtab.on{background:#C2151C;color:#fff;border-color:#C2151C;border-bottom-color:#6e0a12}
 .dtab:focus-visible{outline:3px solid rgba(194,21,28,.45);outline-offset:2px}
+.dtab.locked,.dtab.locked:hover{background:#f1f1f3;color:#8a8f98;border-color:rgba(15,18,22,.10);border-bottom-color:rgba(15,18,22,.16);cursor:not-allowed;gap:7px}
+.dtab .lk{flex:none}
+#lockMsg{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:calc(100vw - 32px);background:#0f1216;color:#fff;font-family:inherit;font-size:15px;font-weight:700;line-height:1.45;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10000;text-align:center}
+#lockMsg.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:640px){.dtabs{padding:12px 10px 0;gap:6px}.dtab{flex:1;min-width:0;padding:0 8px;font-size:15px;min-height:48px}}
 </style>
 </head>
@@ -482,11 +486,11 @@ table.shp-t tr.dnc td{color:var(--text2)}
   </div>
 </header>
 <div class="dtabs" role="navigation" aria-label="המאגרים">
-  <button type="button" class="dtab on" id="tabKadima" aria-current="page" onclick="closeSehelTab();closeBotTab();closeFhTab()">קדימה צורן</button>
-  <button type="button" class="dtab" id="tabPool" onclick="closeBotTab();closeFhTab();openSehelPool()">מחזור משכל</button>
-  <button type="button" class="dtab" id="tabBot" onclick="closeFhTab();openBotTab()">שיחות הבוט</button>
-  <button type="button" class="dtab" id="tabFh" onclick="closeBotTab();openFhTab()">יד ראשונה</button>
-  <a class="dtab" href="yad2/">נכסי יד שנייה</a>
+  <button type="button" class="dtab on" data-k="kadima" id="tabKadima" aria-current="page" onclick="closeSehelTab();closeBotTab();closeFhTab()">קדימה צורן</button>
+  <button type="button" class="dtab" data-k="pool" id="tabPool" onclick="closeBotTab();closeFhTab();openSehelPool()">מחזור משכל</button>
+  <button type="button" class="dtab" data-k="bot" id="tabBot" onclick="closeFhTab();openBotTab()">שיחות הבוט</button>
+  <button type="button" class="dtab" data-k="fh" id="tabFh" onclick="closeBotTab();openFhTab()">יד ראשונה</button>
+  <a class="dtab" data-k="yad2" href="yad2/">נכסי יד שנייה</a>
 </div>
 
 <div class="toolbar">
@@ -1152,11 +1156,15 @@ async function doSetPass(){
   }catch(e){loginMsg('אין חיבור לשרת. נסו שוב בעוד רגע.',true);}
   btn.disabled=false;
 }
+// 15/12 גל: בכל מסך כל הלשוניות, באותו סדר. לשונית שאין לתפקיד גישה אליה מופיעה עם מנעול ולא נפתחת. השרת ממשיך לחסום בכל מקרה.
+var TAB_ACCESS={broker:['yad2'],lands:['kadima','pool','bot','yad2']};   // admin, operator ומי שאין לו תפקיד: הכל
+function tabAllowed(k,role){var a=TAB_ACCESS[role];return !a||a.indexOf(k)>=0;}
+function lockMsg(){var m=document.getElementById('lockMsg');if(!m){m=document.createElement('div');m.id='lockMsg';m.setAttribute('role','status');m.textContent='אין לך הרשאה ללשונית הזו. אם צריך גישה, אפשר לבקש מתום.';document.body.appendChild(m);}m.classList.add('show');clearTimeout(lockMsg.t);lockMsg.t=setTimeout(function(){m.classList.remove('show');},3200);}
+function applyTabLocks(role){[].forEach.call(document.querySelectorAll('.dtabs [data-k]'),function(t){if(tabAllowed(t.dataset.k,role)||t.classList.contains('locked'))return;t.classList.add('locked');t.classList.remove('on');t.removeAttribute('aria-current');t.setAttribute('aria-disabled','true');t.title='אין לך הרשאה ללשונית הזו';if(t.tagName==='A'){t.removeAttribute('href');t.setAttribute('role','link');t.tabIndex=0;}t.onclick=function(e){e.preventDefault();lockMsg();return false;};t.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();lockMsg();}};t.insertAdjacentHTML('afterbegin','<svg class="lk" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>');});}
 async function enterApp(){
   // רז (תפקיד broker, גל 05/11) רואה רק את נכסי יד שנייה. השרת חוסם אותו מכל השאר, וכאן רק מעבירים אותו לדף שלו.
   if(ME&&ME.role==='broker'){location.replace('yad2/');return;}
-  // מיכל (תפקיד lands): מ-15/12 רואה גם את נכסי יד שנייה (גל, תום ביקש). יד ראשונה נשארת מוסתרת וחסומה בשרת.
-  {const t=document.getElementById('tabFh');if(t)t.style.display=(ME&&ME.role==='lands')?'none':'';}
+  applyTabLocks(ME&&ME.role);   // 15/12: לשונית בלי הרשאה = מנעול (למשל lands: יד ראשונה)
   loginMsg('טוען נתונים...');
   sessionPass='server';
   await loadData();
@@ -1165,7 +1173,8 @@ async function enterApp(){
   document.getElementById('app').style.display='block';
   document.getElementById('whoEl').textContent=(ME&&ME.name)||'';
   startSync(); syncWorker(); render();
-  if(new URLSearchParams(location.search).get('pool')==='1'){history.replaceState(null,'',location.pathname);openSehelPool();}   // לשונית "מחזור משכל" מהדף של יד שנייה
+  if(new URLSearchParams(location.search).get('pool')==='1'){history.replaceState(null,'',location.pathname);openSehelPool();}
+  if(new URLSearchParams(location.search).get('fh')==='1'){history.replaceState(null,'',location.pathname);if(tabAllowed('fh',ME&&ME.role))openFhTab();}   // 15/12: לשונית 'יד ראשונה' מהדף של יד שנייה   // לשונית "מחזור משכל" מהדף של יד שנייה
   {const q=new URLSearchParams(location.search);if(q.get('bot')){const ph=(q.get('phone')||'').replace(/[^\d]/g,'');history.replaceState(null,'',location.pathname);   // 29/11: מהמייל על ליד חם
     if(q.get('env')==='test'){botEnv='test';document.getElementById('botEnvT').checked=true;}
     if(q.get('bot')==='hot'&&!botHot){botHot=true;botTab='hot_wait';document.getElementById('botSort').value='wait';}
