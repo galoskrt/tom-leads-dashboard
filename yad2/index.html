@@ -159,7 +159,7 @@ th{background:#FAFAFB;font-size:13px;color:var(--muted)}
 .dtab .lk{flex:none}
 #lockMsg{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:calc(100vw - 32px);background:#0f1216;color:#fff;font-family:inherit;font-size:15px;font-weight:700;line-height:1.45;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10000;text-align:center}
 #lockMsg.show{opacity:1;transform:translate(-50%,0)}
-@media (max-width:640px){.dtabs{padding:12px 10px 0;gap:6px}.dtab{flex:1;min-width:0;padding:0 8px;font-size:15px;min-height:48px}}
+@media (max-width:640px){.dtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 10px 0;gap:6px}.dtab{min-width:0;padding:0 6px;font-size:15px;min-height:46px;line-height:1.15;text-align:center}}   /* 25/12: שש לשוניות, שתי שורות של שלוש בנייד, אותו סדר */
 .tag.sell{background:#fff4e0;color:#8a5200;border-color:#f3d29b}
 .fsell{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
 .fsell.on{background:#c8102e;color:#fff;border-color:#c8102e}
@@ -178,6 +178,7 @@ th{background:#FAFAFB;font-size:13px;color:var(--muted)}
   <a class="dtab" data-k="bot" href="../?bot=1">שיחות הבוט</a>
   <a class="dtab" data-k="fh" href="../?fh=1">יד ראשונה</a>
   <a class="dtab on" data-k="yad2" href="./" aria-current="page">נכסי יד שנייה</a>
+  <a class="dtab" data-k="sellers" href="../sellers/">משפך מוכרים</a>
 </div>
 <nav id="tabs">
   <button data-t="leads" class="on">לידים <span class="n" id="nLeads">0</span></button>
@@ -611,7 +612,7 @@ $('#ov').addEventListener('click', function(e){ if (e.target.id === 'ov') closeC
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeCard(); });
 $('#tabs').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; TAB = b.dataset.t; [].slice.call($('#tabs').children).forEach(function(x){ x.classList.toggle('on', x === b); }); render(); });
 // 15/12 גל: בכל מסך כל הלשוניות, באותו סדר. לשונית שאין לתפקיד גישה אליה מופיעה עם מנעול ולא נפתחת. השרת ממשיך לחסום בכל מקרה.
-var TAB_ACCESS={broker:['yad2'],lands:['kadima','pool','bot','yad2']};   // admin, operator ומי שאין לו תפקיד: הכל
+var TAB_ACCESS={broker:['yad2','sellers'],lands:['kadima','pool','bot','yad2']};   // admin, operator ומי שאין לו תפקיד: הכל
 function tabAllowed(k,role){var a=TAB_ACCESS[role];return !a||a.indexOf(k)>=0;}
 function lockMsg(){var m=document.getElementById('lockMsg');if(!m){m=document.createElement('div');m.id='lockMsg';m.setAttribute('role','status');m.textContent='אין לך הרשאה ללשונית הזו. אם צריך גישה, אפשר לבקש מתום.';document.body.appendChild(m);}m.classList.add('show');clearTimeout(lockMsg.t);lockMsg.t=setTimeout(function(){m.classList.remove('show');},3200);}
 function applyTabLocks(role){[].forEach.call(document.querySelectorAll('.dtabs [data-k]'),function(t){if(tabAllowed(t.dataset.k,role)||t.classList.contains('locked'))return;t.classList.add('locked');t.classList.remove('on');t.removeAttribute('aria-current');t.setAttribute('aria-disabled','true');t.title='אין לך הרשאה ללשונית הזו';if(t.tagName==='A'){t.removeAttribute('href');t.setAttribute('role','link');t.tabIndex=0;}t.onclick=function(e){e.preventDefault();lockMsg();return false;};t.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();lockMsg();}};t.insertAdjacentHTML('afterbegin','<svg class="lk" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>');});}

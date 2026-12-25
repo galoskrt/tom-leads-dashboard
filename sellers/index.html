@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>משפך מוכרים · קבוצת תום הרוש</title>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap">
+<link rel="icon" href="../logo.png">
+<!-- משפך מוכרים · לשונית בדשבורד של תום (גל 20/12 + 25/12).
+     מקור אמת אחד: ה־D1 של raz-leads. הדף קורא וכותב דרך tom-funnel (/sellers/*), אותה רשומה שרז רואה בדשבורד שלו.
+     אוטומציות יוצאות רק מצד תום (מנוע אחד ב־tom-funnel). מיכל (lands) נעולה, גם בשרת. -->
+<style>
+:root{--bg:#F7F7F7;--s1:#fff;--line:rgba(15,18,22,.10);--line2:rgba(194,21,28,.22);--red:#C2151C;--red2:#A20C22;--green:#157a3a;--amber:#9a6200;--blue:#1f5ccc;
+  --ink:#0f1216;--muted:rgba(15,18,22,.6);--tint:rgba(194,21,28,.06);--grad:linear-gradient(135deg,#C2151C,#A20C22,#7F0224)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Heebo',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line2);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
+.logo img{width:34px;height:34px;object-fit:contain}
+.logo small{font-weight:500;color:var(--muted)}
+.hr{margin-inline-start:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.who{font-weight:700;font-size:14px}
+.hbtn{border:1px solid var(--line2);background:#fff;border-radius:9px;padding:7px 12px;font-weight:700;color:var(--red2);cursor:pointer;text-decoration:none;font-size:14px}
+nav{display:flex;gap:6px;padding:12px 16px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;color:var(--ink)}
+nav button.on{background:var(--grad);color:#fff;border-color:transparent}
+nav button .n{display:inline-block;min-width:20px;margin-inline-start:6px;padding:0 6px;border-radius:999px;background:rgba(15,18,22,.08);font-size:12px}
+nav button.on .n{background:rgba(255,255,255,.25)}
+main{padding:12px 16px 40px;max-width:1280px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:24px;font-weight:900}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi.warn b{color:var(--red)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.bar input,.bar select{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff}
+.bar input{flex:1;min-width:180px}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:1.3fr 1.6fr 1.2fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.row:hover{border-color:var(--line2)}
+.row:focus-visible{outline:3px solid rgba(194,21,28,.35)}
+.row .nm b{display:block;font-size:16px}
+.row .nm small,.row .sr small{color:var(--muted);font-size:13px}
+.row .sr{font-size:14px}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#F2F3F5;color:#333;white-space:nowrap}
+.tag.qa{background:#fff4e5;color:var(--amber)}
+.tag.ret{background:#eaf1ff;color:var(--blue)}
+.tag.ret.hot{background:var(--blue);color:#fff}   /* 08/12 גל: ליד שחזר ב־72 השעות האחרונות */
+.retbox{background:#eaf1ff;border-radius:12px;padding:10px 12px;margin:10px 0}.retbox ul{margin:6px 0 4px;padding-inline-start:18px}.retbox li{margin:4px 0}
+.tag.ms{background:#e8f5ee;color:var(--green)}
+.tag.late{background:#fdecec;color:var(--red2)}
+.tag.fit{background:#e8f5ee;color:var(--green);font-weight:800}
+.fit{margin:12px 0 4px;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.5}
+.fit.full{background:#e8f5ee;color:var(--green);border:1px solid #bfe3cc}.fit.full b{font-size:15px}
+.fit.gap{background:#fff4e5;color:var(--amber);border:1px solid #f3dcb3}
+.fit.check{background:#eaf1ff;color:var(--blue);border:1px solid #c9d9f5}
+.st{font-size:13px;font-weight:800;border-radius:999px;padding:5px 12px;white-space:nowrap;background:#F2F3F5}
+.st.new{background:#fdecec;color:var(--red2)}
+.st.tour_req,.st.tour_set{background:#fff4e5;color:var(--amber)}
+.st.toured,.st.offer,.st.deal{background:#e8f5ee;color:var(--green)}
+.st.not_relevant,.st.referred{color:var(--muted)}
+.st.talked_nofit{background:#eaf1ff;color:var(--blue)}
+/* 14/12: לשלוח היום (רצף 2) */
+.s2{background:#fff;border:1.5px solid #c9d9f5;border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.s2 h3{margin:0 0 4px;font-size:17px}.s2h{margin:0 0 10px;color:var(--muted);font-size:14px}
+.s2i{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.s2i:first-of-type{border-top:0;margin-top:0}
+.s2t{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:6px}.s2t small{color:var(--muted)}
+.s2i textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.5;padding:10px;border:1px solid var(--line2);border-radius:10px;resize:vertical}
+.s2a{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.s2a button{min-height:44px;padding:0 16px;border-radius:10px;border:0;font:inherit;font-weight:800;cursor:pointer}
+.s2wa{background:#25D366;color:#fff}.s2ok{background:#F2F3F5;color:var(--ink,#111)}.s2a button[disabled]{opacity:.6}
+.empty{background:#fff;border:1px dashed var(--line2);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
+/* ביצועים ועלויות לפי נכס (גל 12/11) */
+.rules{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+.rules b{color:var(--red2)}
+.rules ul{margin:6px 18px 0 0;padding:0}
+.rules li{margin:2px 0}
+.pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:18px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;border-top:5px solid #c9ccd1}
+.pc.go{border-top-color:var(--green)}.pc.warn{border-top-color:#e39b00}.pc.stop{border-top-color:var(--red)}
+.pch{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pch b{font-size:17px}
+.pst{font-size:13px;font-weight:800;border-radius:999px;padding:4px 12px;background:#F2F3F5;color:var(--muted)}
+.pc.go .pst{background:#e8f5ee;color:var(--green)}.pc.warn .pst{background:#fff4e5;color:var(--amber)}.pc.stop .pst{background:#fdecec;color:var(--red2)}
+.pwhy{margin:8px 0 10px;font-size:14px;font-weight:600}
+.pc.stop .pwhy{color:var(--red2)}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pg div{background:#F7F7F7;border-radius:10px;padding:8px 10px}
+.pg b{display:block;font-size:19px;font-weight:900;line-height:1.1}
+.pg span{font-size:12px;color:var(--muted)}
+.pg div.hi b{color:var(--red2)}
+.pbar{margin-top:10px;font-size:13px;color:var(--muted)}
+.pbar i{display:block;height:8px;border-radius:999px;background:#eee;margin-top:4px;overflow:hidden}
+.pbar i em{display:block;height:100%;background:var(--grad);border-radius:999px}
+.pwk{margin-top:10px;font-size:13px;display:flex;gap:10px;flex-wrap:wrap}
+.pwk span{background:#F7F7F7;border-radius:999px;padding:3px 10px}
+.pwk .up{color:var(--green)}.pwk .dn{color:var(--red2)}
+/* 24/11 (גל): "קרא עוד" בכל כרטיס, משפך ומגמה של הכרטיס הזה בלבד */
+.pmore{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.pmore summary{cursor:pointer;font-size:14px;font-weight:800;color:var(--red2);list-style:none;padding:4px 0}
+.pmore summary::-webkit-details-marker{display:none}
+.pmore summary:after{content:' ▾'}.pmore[open] summary:after{content:' ▴'}
+.pmore h4{margin:10px 0 6px;font-size:14px}
+.pmore table{width:100%;font-size:12.5px;border-collapse:collapse}
+.pmore th,.pmore td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.pmore th{color:var(--muted);font-weight:600}
+.pmore td:first-child{white-space:normal}
+.pmore small{color:var(--muted)}
+.pmore .tscroll{overflow-x:auto}
+.pmore .sb{display:inline-block;height:8px;border-radius:999px;background:var(--grad);vertical-align:middle;margin-inline-start:6px}
+@media (max-width:640px){.pg{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){.row{grid-template-columns:1fr auto}.row .sr,.row .src{grid-column:1/-1}}
+/* כרטיס ליד */
+.ov{position:fixed;inset:0;background:rgba(15,18,22,.45);z-index:60;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto}
+.ov.on{display:flex}
+.md{background:#fff;border-radius:18px;width:min(760px,100%);padding:18px 18px 20px;position:relative}
+.md h2{font-size:22px;font-weight:900}
+.md .x{position:absolute;top:12px;left:12px;border:0;background:#F2F3F5;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}
+.md h3{font-size:14px;font-weight:800;color:var(--red2);margin:16px 0 6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}}
+.kv small{display:block;color:var(--muted);font-size:12.5px}
+.kv b{font-weight:600}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.smv{background:#5b3fc4;color:#fff}
+.smvmsg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c1e22;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:99;max-width:92vw;text-align:center}
+.act a,.act button{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:10px;font-weight:800;text-decoration:none;border:0;cursor:pointer}
+.call{background:var(--grad);color:#fff}.wa{background:#1fa855;color:#fff}.lnk{background:#F2F3F5;color:var(--ink)}
+.do{background:var(--tint);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-weight:600;margin-top:12px}
+.matches li{margin:4px 0}
+.tag.tst{background:#eaf1ff;color:#1d4f96;border-color:#b9cdf0}
+.form label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+.form select,.form textarea,.form input{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff}
+.form textarea{min-height:76px;resize:vertical}
+.save{margin-top:12px;min-height:46px;width:100%;border:0;border-radius:12px;background:var(--grad);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.save:disabled{opacity:.5}
+.msg{font-size:14px;font-weight:700;margin-top:8px;min-height:1em}
+.msg.err{color:var(--red2)}.msg.ok{color:var(--green)}
+.tl{list-style:none;border-inline-start:2px solid var(--line);padding-inline-start:12px}
+.tl li{position:relative;margin:8px 0;font-size:14px}
+.tl li::before{content:"";position:absolute;inset-inline-start:-18px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.tl small{color:var(--muted);display:block;font-size:12.5px}
+.del{background:none;border:0;color:var(--red2);text-decoration:underline;cursor:pointer;margin-top:14px;font-size:13px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);font-size:14px}
+th{background:#FAFAFB;font-size:13px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 14px}
+#login{display:none;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:20px}
+
+/* לשוניות המאגרים (גל 09/11): קדימה צורן, מחזור משכל, נכסי יד שנייה. לבנה עם טקסט שחור וקו תחתון מודגש, פעילה או בריחוף אדומה עם טקסט לבן */
+.dtabs{display:flex;gap:8px;align-items:flex-end;padding:16px 20px 0;flex-wrap:wrap}
+.dtab{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-width:180px;min-height:52px;padding:0 26px;font-family:inherit;font-size:17px;font-weight:800;line-height:1;color:#0f1216;background:#fff;border:1px solid rgba(15,18,22,.14);border-bottom:4px solid #0f1216;border-radius:12px 12px 0 0;text-decoration:none;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.dtab:hover,.dtab.on{background:#C2151C;color:#fff;border-color:#C2151C;border-bottom-color:#6e0a12}
+.dtab:focus-visible{outline:3px solid rgba(194,21,28,.45);outline-offset:2px}
+.dtab.locked,.dtab.locked:hover{background:#f1f1f3;color:#8a8f98;border-color:rgba(15,18,22,.10);border-bottom-color:rgba(15,18,22,.16);cursor:not-allowed;gap:7px}
+.dtab .lk{flex:none}
+#lockMsg{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:calc(100vw - 32px);background:#0f1216;color:#fff;font-family:inherit;font-size:15px;font-weight:700;line-height:1.45;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10000;text-align:center}
+#lockMsg.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:640px){.dtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 10px 0;gap:6px}.dtab{min-width:0;padding:0 6px;font-size:15px;min-height:46px;line-height:1.15;text-align:center}}   /* 25/12: שש לשוניות, שתי שורות של שלוש בנייד, אותו סדר */
+.tag.sell{background:#fff4e0;color:#8a5200;border-color:#f3d29b}
+.fsell{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.fsell.on{background:#c8102e;color:#fff;border-color:#c8102e}
+/* משפך מוכרים (25/12): אותה שפה כמו יד שנייה */
+.row{grid-template-columns:1.25fr 1.35fr 1.2fr auto}
+.rd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.rd .v{font-weight:800;color:var(--ink)}.rd .v.good{color:var(--green)}.rd .v.none{color:var(--muted)}
+.meter{display:inline-block;width:70px;height:7px;border-radius:999px;background:#eee;overflow:hidden;vertical-align:middle}
+.meter i{display:block;height:100%;background:var(--grad);border-radius:999px}
+.live{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--green)}
+.live i{width:9px;height:9px;border-radius:50%;background:#1fa855;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,168,85,.55)}70%{box-shadow:0 0 0 9px rgba(31,168,85,0)}100%{box-shadow:0 0 0 0 rgba(31,168,85,0)}}
+@media (prefers-reduced-motion:reduce){.live i{animation:none}}
+.clk{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.clk span{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 9px;background:#F2F3F5;color:#333}
+.clk span.wa{background:#e7f7ee;color:#137a3c}.clk span.tel{background:#fdecec;color:var(--red2)}.clk span.cta{background:#eaf1ff;color:var(--blue)}
+.clk svg{width:13px;height:13px;flex:none}
+.tag.ad{background:#0f1216;color:#fff}
+.tag.rp1{background:#fdecec;color:var(--red2)}.tag.rp2{background:#fff4e5;color:var(--amber)}.tag.rp3{background:#eaf1ff;color:var(--blue)}.tag.rp4{background:#F2F3F5;color:var(--muted)}
+.tag.nf{background:#fff;border:1px dashed #b9bdc4;color:var(--muted)}
+.st.s-new{background:#fdecec;color:var(--red2)}.st.s-meet{background:#fff4e5;color:var(--amber)}.st.s-good{background:#e8f5ee;color:var(--green)}.st.s-dead{color:var(--muted)}
+.row.nofit{opacity:.75}
+.src small{color:var(--muted);font-size:13px}
+.chk{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px;cursor:pointer;white-space:nowrap}
+.chk input{width:16px;height:16px;accent-color:var(--red)}
+.mss{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mss span{font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:#e8f5ee;color:var(--green)}
+.stat3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat3 div{background:#F7F7F7;border-radius:10px;padding:8px 10px;min-width:0}.stat3 b{display:block;font-size:19px;font-weight:900;line-height:1.2}.stat3 b.sm{font-size:14px}.stat3 span{font-size:12px;color:var(--muted)}
+@media (max-width:640px){.stat3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ans{display:flex;flex-direction:column;gap:6px}.ans .kv{background:#F7F7F7;border-radius:10px;padding:8px 10px}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
+.tscroll table{min-width:660px}
+td.num,th.num{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.funnel{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-bottom:14px}
+.funnel div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.funnel b{display:block;font-size:22px;font-weight:900}.funnel span{font-size:13px;color:var(--muted)}.funnel em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px}
+h2.sec{font-size:17px;font-weight:900;margin:18px 0 8px}
+.mockbar{background:#fff4e5;color:var(--amber);font-weight:800;text-align:center;padding:6px;font-size:13px}
+.livenote{margin:0 0 10px}
+.row>.st{justify-self:end}
+@media (max-width:760px){.row{grid-template-columns:1fr auto}.row .sr,.row .src{grid-column:1/-1}.row>.st{grid-row:1;grid-column:2;align-self:start}}
+@media (max-width:640px){.bar select{flex:1 1 calc(50% - 4px);min-width:0}.bar .chk{flex:1 1 100%}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div id="login"><p>כדי לראות את משפך המוכרים צריך להתחבר.</p><a class="hbtn" href="../">כניסה לדשבורד</a></div>
+<div id="app" hidden>
+<div class="mockbar" id="mockbar" hidden>תצוגת בדיקה עם נתונים לדוגמה. אין כאן לידים אמיתיים.</div>
+<header>
+  <div class="logo"><img src="../logo.png" alt="קבוצת תום הרוש"><span>קבוצת תום הרוש</span><small>· משפך מוכרים</small></div>
+  <div class="hr"><span class="who" id="who"></span><button class="hbtn" id="out">יציאה</button></div>
+</header>
+<div class="dtabs" id="dtabs" role="navigation" aria-label="המאגרים">
+  <a class="dtab" data-k="kadima" href="../">קדימה צורן</a>
+  <a class="dtab" data-k="pool" href="../?pool=1">מחזור משכל</a>
+  <a class="dtab" data-k="bot" href="../?bot=1">שיחות הבוט</a>
+  <a class="dtab" data-k="fh" href="../?fh=1">יד ראשונה</a>
+  <a class="dtab" data-k="yad2" href="../yad2/">נכסי יד שנייה</a>
+  <a class="dtab on" data-k="sellers" href="./" aria-current="page">משפך מוכרים</a>
+</div>
+<nav id="tabs">
+  <button data-t="leads" class="on">לידים <span class="n" id="nLeads">0</span></button>
+  <button data-t="perf">ביצועים ועלויות</button>
+</nav>
+<main id="main"></main>
+</div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mdTitle"><div class="md" id="md"></div></div>
+<script>
+(function(){
+var API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8799' : 'https://tom-funnel.tom-harush.workers.dev', SES_KEY = 'tom_ses';
+var MOCK = /[?&]mock=1/.test(location.search);
+var TOK = '', ME = null, LEADS = [], STATUSES = [], STATS = null, TAB = 'leads', OPEN = null, DAYS = 30;
+var F = { q: '', st: '', ad: '', rp: '', all: false };
+var LIVE_WINDOW = 45000;
+var $ = function(s, r){ return (r || document).querySelector(s); };
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function H(x){ return Object.assign({ Authorization: 'Bearer ' + TOK }, x || {}); }
+function when(iso){ if (!iso) return ''; return new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)); }
+function intl(p){ var d = String(p || '').replace(/\D/g, ''); return d.charAt(0) === '0' ? '972' + d.slice(1) : d; }
+function nis(n){ return n == null || !isFinite(n) ? '—' : Math.round(n).toLocaleString('he-IL') + ' ₪'; }
+function num(n){ return Number(n || 0).toLocaleString('he-IL'); }
+function ago(iso){ if (!iso) return ''; var m = Math.floor((Date.now() - new Date(iso)) / 60000); if (m < 1) return 'עכשיו'; if (m < 60) return 'לפני ' + m + ' דק׳'; var h = Math.floor(m / 60); if (h < 24) return 'לפני ' + h + ' שע׳'; var d = Math.floor(h / 24); return d === 1 ? 'אתמול' : 'לפני ' + d + ' ימים'; }
+function mins(s){ s = +s || 0; if (!s) return '0'; if (s < 60) return s + ' שנ׳'; return (s / 60).toFixed(s < 600 ? 1 : 0) + ' דק׳'; }
+function api(path, opt){
+  if (MOCK) return mockApi(path, opt);
+  return fetch(API + path, Object.assign({ cache: 'no-store' }, opt || {}, { headers: H((opt || {}).headers) })).then(function(r){ if (r.status === 401) { gone(); throw new Error('auth'); } if (r.status === 403) throw new Error('forbidden'); return r.json(); });
+}
+function gone(){ try { localStorage.removeItem(SES_KEY); } catch (e) {} location.replace('../'); }
+
+/* השאלות בטופס (גל 25/12: שתי שאלות סינון, ואז פרטים). אותו נוסח כמו בטופס במטא */
+var OWN = ['כן, שלי או של המשפחה', 'לא, הדירה שלי בעיר אחרת', 'לא, אני בחיפוש דירה לקנות'];
+var WHEN = ['הדירה כבר מפורסמת', 'בחודשים הקרובים', 'בתוך שנה', 'עוד אין תוכנית, רק בבדיקה'];
+var ALIAS = { 'לא, אני מחפש לקנות': 2, 'עד שנה': 2, 'רק בודק, בלי תוכנית': 3 };   // נוסח קודם של הטופס (לפני 25/12 15:50), כדי שליד ישן יוצג נכון
+var RP_SHORT = ['מפורסמת', 'בחודשים הקרובים', 'בתוך שנה', 'רק בבדיקה'];
+var AD_OF = { '5': '1', '6': '2', '1': '3' };   // הזווית הפנימית → מספר המודעה שתום מכיר. לעולם לא מציגים לתום את מספר הזווית
+var AD_NAME = { '1': 'כבר הורידו מחיר', '2': 'לפני שמפרסמים', '3': 'החלון של 90 הימים' };
+var OPENER = { pre: 'פתיח: לפני שמפרסמים', on: 'פתיח: הדירה כבר מפורסמת' };
+var DEAD = ['לא רלוונטי', 'מספר לא תקין'];
+var MEET_SET = ['נקבעה פגישה', 'פגישה לא התקיימה', 'פגישה התקיימה', 'חתם בלעדיות', 'נמכר'];
+var MSG = { sent: 'נשלח', delivered: 'נמסר', read: 'נקרא', pending: 'ממתין לשליחה', queued: 'ממתין לשליחה', scheduled: 'מתוזמן', failed: 'נכשל', error: 'נכשל', not_ready: 'עוד לא פעיל', no_consent: 'בלי אישור', email: 'נשלח במייל בלבד', skipped: 'לא נשלח' };
+var NEXT = {
+  'חדש': 'להתקשר תוך שעה, ולפתוח מהתשובות שלו בטופס. לא ענה? "אין מענה 1".',
+  'אין מענה 1': 'לנסות שוב בעוד כמה שעות. לא ענה? "אין מענה 2".',
+  'אין מענה 2': 'לנסות שוב מחר, בשעה אחרת. לא ענה? "אין מענה 3".',
+  'אין מענה 3': 'ניסיון אחרון. התזכורות האוטומטיות ממשיכות לצאת, אין צורך לשלוח ידנית.',
+  'ענה': 'לסכם מה הוא צריך, ולהציע פגישה או שמירת קשר.',
+  'נקבעה פגישה': 'לוודא יום לפני. אחרי הפגישה לסמן אם התקיימה.',
+  'פגישה לא התקיימה': 'לתאם מחדש.',
+  'פגישה התקיימה': 'להציע בלעדיות, או לסמן פולואפ חם או קר.',
+  'חתם בלעדיות': 'בלעדיות. מכאן ליווי עד מכירה.',
+  'נמכר': 'נמכר. את דמי התיווך רושמים בכרטיס של רז.',
+  'פולואפ חם': 'רוצה למכור בקרוב. שיחה קבועה עם רז.',
+  'פולואפ קר': 'עוד לא בשל. מקבל מרז דבר קצר אחד בשבוע, ואף פעם לא בקשה.',
+  'לא רלוונטי': 'לא רלוונטי. נשאר ברשימה, לא מקבל הודעות.',
+  'מספר לא תקין': 'המספר לא תקין. אם יש מייל, ממשיכים במייל.'
+};
+function A(l){ var a = l.answers; if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = {}; } } return a || {}; }
+function idxOf(v, list){
+  if (v == null || v === '') return -1;
+  if (typeof v === 'object') { if (v.i != null) return +v.i; v = v.label || v.t || v.text || ''; }
+  if (typeof v === 'number') return v;
+  var s = String(v); if (/^\d+$/.test(s)) return +s;
+  var i = list.indexOf(s); if (i >= 0) return i;
+  if (ALIAS[s] != null && list.length > ALIAS[s]) return ALIAS[s];
+  return -1;
+}
+function lbl(v, list){ var i = idxOf(v, list); if (i >= 0 && list[i]) return list[i]; if (v && typeof v === 'object') return v.label || v.t || v.text || ''; return v == null ? '' : String(v); }
+function rp(l){ return idxOf(A(l).when, WHEN); }
+function adNo(l){ return AD_OF[String(l.angle || '')] || ''; }
+function fitOk(l){ return !l.fit || l.fit === 'ok'; }
+function verdict(l){   // אותם ספים בדיוק כמו בדשבורד של רז
+  if (!+l.opens && !+l.read_seconds) return { t: 'טרם נפתח', c: 'none' };
+  if (+l.read_seconds < 25) return { t: 'רפרף ויצא', c: 'none' };
+  if (+l.read_seconds >= 240 && +l.read_depth >= 50) return { t: 'קרא ברצינות', c: 'good' };
+  if (+l.read_depth >= 80 && +l.read_seconds < 60) return { t: 'בדק אורך', c: 'none' };
+  return { t: 'בתוך הקריאה', c: '' };
+}
+function isLive(l){ return l.last_seen_at && (Date.now() - new Date(l.last_seen_at)) < LIVE_WINDOW; }
+function stCls(s){ return s === 'חדש' ? 's-new' : (s === 'נקבעה פגישה' || s === 'פגישה התקיימה' || s === 'פולואפ חם') ? 's-meet' : (s === 'חתם בלעדיות' || s === 'נמכר') ? 's-good' : DEAD.indexOf(s) >= 0 ? 's-dead' : ''; }
+var IC = {
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>',
+  tel: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1z"/></svg>',
+  cta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'
+};
+function clicks(l){
+  var o = [];
+  if (+l.wa_clicks) o.push('<span class="wa" title="לחיצות על כפתור הוואטסאפ לרז">' + IC.wa + 'וואטסאפ ×' + num(l.wa_clicks) + '</span>');
+  if (+l.tel_clicks) o.push('<span class="tel" title="לחיצות על חיוג לרז">' + IC.tel + 'חיוג ×' + num(l.tel_clicks) + '</span>');
+  if (+l.cta_clicks) o.push('<span class="cta" title="לחיצות על תיאום שיחה עם רז">' + IC.cta + 'תיאום שיחה ×' + num(l.cta_clicks) + '</span>');
+  return o.length ? '<div class="clk">' + o.join('') + '</div>' : '';
+}
+function anyClick(l){ return (+l.wa_clicks || 0) + (+l.tel_clicks || 0) + (+l.cta_clicks || 0) > 0; }
+
+/* ?mock=1 בלבד: נתונים לדוגמה במבנה של החוזה (CONTRACT.md), בלי שום ליד אמיתי. הדף האמיתי קורא רק מ־tom-funnel */
+var MOCKDATA = (function(){
+  var now = Date.now(); function t(min){ return new Date(now - min * 60000).toISOString(); }
+  return {
+    statuses: ['חדש', 'אין מענה 1', 'אין מענה 2', 'אין מענה 3', 'ענה', 'נקבעה פגישה', 'פגישה לא התקיימה', 'פגישה התקיימה', 'חתם בלעדיות', 'נמכר', 'פולואפ חם', 'פולואפ קר', 'לא רלוונטי', 'מספר לא תקין'],
+    leads: [
+      { id: 'm1', funnel: 'sellers', name: 'דוגמה א׳', phone: '050-0000001', email: 'a@example.com', created_at: t(14), status: 'חדש', answers: { own: 'כן, שלי או של המשפחה', when: 'הדירה כבר מפורסמת' }, opener: 'on', angle: '5', fmt: 'g', fit: 'ok', guide_sent: 1, guide_sent_at: t(13), msg1_state: 'read', msg1_at: t(13), opens: 2, page_opens: 1, read_depth: 46, read_seconds: 150, visits: 2, first_open_at: t(11), last_open_at: t(1), last_seen_at: t(0.2), wa_clicks: 1, tel_clicks: 0, cta_clicks: 0, last_click_at: t(2) },
+      { id: 'm2', funnel: 'sellers', name: 'דוגמה ב׳', phone: '050-0000002', created_at: t(60 * 26), status: 'נקבעה פגישה', answers: { own: 'כן, שלי או של המשפחה', when: 'בחודשים הקרובים' }, opener: 'pre', angle: '6', fmt: 'v', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg1_at: t(60 * 26), msg2_state: 'delivered', msg2_at: t(60 * 3), opens: 3, page_opens: 2, read_depth: 92, read_seconds: 610, visits: 3, first_open_at: t(60 * 25), last_open_at: t(60 * 5), wa_clicks: 2, tel_clicks: 1, cta_clicks: 1, last_click_at: t(60 * 5), notes: 'דוגמה: רוצה לשמוע על מחיר נכון לפני שמפרסם.' },
+      { id: 'm3', funnel: 'sellers', name: 'דוגמה ג׳', phone: '050-0000003', created_at: t(60 * 50), status: 'אין מענה 1', answers: { own: 'כן, שלי או של המשפחה', when: 'בתוך שנה' }, opener: 'pre', angle: '1', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'delivered', msg1_at: t(60 * 50), msg2_state: 'sent', msg2_at: t(60 * 26), opens: 1, page_opens: 1, read_depth: 12, read_seconds: 18, visits: 1, first_open_at: t(60 * 49), last_open_at: t(60 * 49), wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
+      { id: 'm4', funnel: 'sellers', name: 'דוגמה ד׳', phone: '050-0000004', created_at: t(60 * 24 * 6), status: 'חתם בלעדיות', exclusive_at: t(60 * 24), answers: { own: 'כן, שלי או של המשפחה', when: 'הדירה כבר מפורסמת' }, opener: 'on', angle: '5', fmt: 'v', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg2_state: 'read', opens: 4, page_opens: 2, read_depth: 100, read_seconds: 840, visits: 4, first_open_at: t(60 * 24 * 6), last_open_at: t(60 * 24 * 2), wa_clicks: 3, tel_clicks: 2, cta_clicks: 1, last_click_at: t(60 * 24 * 2) },
+      { id: 'm5', funnel: 'sellers', name: 'דוגמה ה׳', phone: '050-0000005', created_at: t(60 * 30), status: 'פולואפ קר', answers: { own: 'כן, שלי או של המשפחה', when: 'עוד אין תוכנית, רק בבדיקה' }, opener: 'pre', angle: '6', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg2_state: 'not_ready', opens: 1, page_opens: 1, read_depth: 85, read_seconds: 40, visits: 1, first_open_at: t(60 * 29), last_open_at: t(60 * 29), wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
+      { id: 'm6', funnel: 'sellers', name: 'דוגמה ו׳', phone: '050-0000006', created_at: t(60 * 5), status: 'חדש', answers: { own: 'לא, הדירה שלי בעיר אחרת', when: 'בחודשים הקרובים' }, opener: 'on', angle: '1', fmt: 'g', fit: 'other_city', guide_sent: 1, msg1_state: 'email', opens: 0, page_opens: 0, read_depth: 0, read_seconds: 0, visits: 0, wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 }
+    ],
+    events: [
+      { kind: 'created', detail: 'טופס במטא', at: t(60 * 26) }, { kind: 'msg', detail: '{"k":"הודעה 1","state":"read"}', at: t(60 * 26) },
+      { kind: 'page_open', detail: '', at: t(60 * 25) }, { kind: 'open', detail: '', at: t(60 * 25) },
+      { kind: 'click', detail: '{"kind":"wa","page":"madrich"}', at: t(60 * 24) }, { kind: 'click', detail: '{"kind":"cta","page":"me"}', at: t(60 * 5) },
+      { kind: 'status', detail: 'נקבעה פגישה', at: t(60 * 4) }
+    ],
+    stats: { ok: true, days: 30, ads: [{ ad: '1', ad_id: 'x1', name: 'מודעה 1', spend: 1810, impressions: 41000, clicks: 620, leads: 2 }, { ad: '2', ad_id: 'x2', name: 'מודעה 2', spend: 1480, impressions: 36000, clicks: 510, leads: 2 }, { ad: '3', ad_id: 'x3', name: 'מודעה 3', spend: 1210, impressions: 30000, clicks: 400, leads: 2 }], total: { spend: 4500, impressions: 107000, clicks: 1530, leads: 6 } }
+  };
+})();
+function mockApi(path, opt){
+  var D = MOCKDATA, j;
+  if (path.indexOf('/sellers/leads') === 0) j = { ok: true, leads: D.leads, statuses: D.statuses };
+  else if (path.indexOf('/sellers/events') === 0) j = { ok: true, events: D.events.slice().reverse() };
+  else if (path.indexOf('/sellers/stats') === 0) j = D.stats;
+  else if (path.indexOf('/sellers/update') === 0) {
+    var b = JSON.parse((opt || {}).body || '{}'), l = D.leads.find(function(x){ return x.id === b.id; });
+    if (l) { if (b.status) { l.status = b.status; if (b.status === 'חתם בלעדיות' && !l.exclusive_at) l.exclusive_at = new Date().toISOString(); if (b.status === 'נמכר' && !l.sold_at) l.sold_at = new Date().toISOString(); } if (b.note) l.notes = (l.notes ? l.notes + '\n' : '') + b.note; }
+    j = { ok: !!l };
+  } else j = { ok: false };
+  return new Promise(function(r){ setTimeout(function(){ r(JSON.parse(JSON.stringify(j))); }, 120); });
+}
+
+function load(){
+  return api('/sellers/leads').then(function(j){
+    if (!j || !j.ok) throw new Error('x');
+    LEADS = (j.leads || []).slice().sort(function(a, b){ return String(b.created_at || '').localeCompare(String(a.created_at || '')); });
+    if (j.statuses && j.statuses.length) STATUSES = j.statuses;
+    $('#nLeads').textContent = LEADS.filter(fitOk).length;
+    if (TAB === 'leads') { var ae = document.activeElement; if (ae && ae.closest && ae.closest('.bar')) { renderList(); renderTop(); } else render(); }
+    if (OPEN) { var l = LEADS.find(function(x){ return x.id === OPEN; }); if (l) refreshCardLive(l); }
+  }).catch(function(e){
+    if (e.message === 'forbidden') $('#main').innerHTML = '<div class="empty">אין לך הרשאה ללשונית הזו.</div>';
+    else if (!LEADS.length) $('#main').innerHTML = '<div class="empty">לא הצלחנו לטעון את הלידים. ננסה שוב בעוד רגע.</div>';
+  });
+}
+function loadStats(){ return api('/sellers/stats?days=' + DAYS).then(function(j){ STATS = j && j.ok ? j : null; }).catch(function(){ STATS = null; }); }
+
+function filtered(){
+  var q = F.q.trim();
+  return LEADS.filter(function(l){
+    if (!F.all && !fitOk(l)) return false;
+    if (F.st && l.status !== F.st) return false;
+    if (F.ad && adNo(l) !== F.ad) return false;
+    if (F.rp !== '' && String(rp(l)) !== F.rp) return false;
+    if (q && (String(l.name || '') + ' ' + String(l.phone || '')).indexOf(q) < 0) return false;
+    return true;
+  });
+}
+function topHtml(){
+  var L = LEADS.filter(fitOk);
+  var opened = L.filter(function(l){ return +l.opens > 0; }).length, serious = L.filter(function(l){ return verdict(l).c === 'good'; }).length;
+  var cl = L.filter(anyClick).length, meet = L.filter(function(l){ return MEET_SET.indexOf(l.status) >= 0; }).length;
+  var excl = L.filter(function(l){ return l.exclusive_at; }).length, fresh = L.filter(function(l){ return l.status === 'חדש'; }).length;
+  var live = LEADS.filter(isLive).length;
+  return '<div class="kpis">' +
+      '<div class="kpi"><b>' + L.length + '</b><span>בעלי דירות בגבעתיים</span></div>' +
+      '<div class="kpi' + (fresh ? ' warn' : '') + '"><b>' + fresh + '</b><span>חדשים, לחזור אליהם</span></div>' +
+      '<div class="kpi"><b>' + opened + '</b><span>פתחו את המדריך</span></div>' +
+      '<div class="kpi"><b>' + serious + '</b><span>קראו ברצינות</span></div>' +
+      '<div class="kpi"><b>' + cl + '</b><span>פנו לרז מהדפים</span></div>' +
+      '<div class="kpi"><b>' + meet + '</b><span>פגישות שנקבעו</span></div>' +
+      '<div class="kpi"><b>' + excl + '</b><span>בלעדיויות</span></div>' +
+    '</div>' +
+    (live ? '<p class="note livenote"><span class="live"><i></i>' + (live === 1 ? 'ליד אחד קורא את המדריך עכשיו' : live + ' לידים קוראים את המדריך עכשיו') + '</span></p>' : '');
+}
+function renderTop(){ var t = $('#top'); if (t) t.innerHTML = topHtml(); }
+function render(){
+  if (TAB === 'perf') return renderPerf();
+  var nofit = LEADS.filter(function(l){ return !fitOk(l); }).length;
+  $('#main').innerHTML = '<div id="top">' + topHtml() + '</div>' +
+    '<div class="bar">' +
+      '<input id="fq" type="search" placeholder="חיפוש לפי שם או טלפון" aria-label="חיפוש" value="' + esc(F.q) + '">' +
+      '<select id="fst" aria-label="סטטוס"><option value="">כל הסטטוסים</option>' + STATUSES.map(function(s){ return '<option' + (s === F.st ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>' +
+      '<select id="fad" aria-label="מודעה"><option value="">כל המודעות</option>' + ['1', '2', '3'].map(function(k){ return '<option value="' + k + '"' + (k === F.ad ? ' selected' : '') + '>מודעה ' + k + ', ' + AD_NAME[k] + '</option>'; }).join('') + '</select>' +
+      '<select id="frp" aria-label="מתי תכננת למכור"><option value="">מתי מוכרים: הכל</option>' + RP_SHORT.map(function(t, i){ return '<option value="' + i + '"' + (String(i) === F.rp ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>' +
+      (nofit ? '<label class="chk"><input type="checkbox" id="fall"' + (F.all ? ' checked' : '') + '> גם מי שלא מתאים (' + nofit + ')</label>' : '') +
+    '</div>' +
+    '<div class="list" id="list"></div>';
+  renderList();
+  $('#fq').oninput = function(){ F.q = this.value; renderList(); };
+  $('#fst').onchange = function(){ F.st = this.value; renderList(); };
+  $('#fad').onchange = function(){ F.ad = this.value; renderList(); };
+  $('#frp').onchange = function(){ F.rp = this.value; renderList(); };
+  if ($('#fall')) $('#fall').onchange = function(){ F.all = this.checked; renderList(); };
+}
+function msgLine(l){
+  var m1 = l.msg1_state ? 'הודעה 1: ' + (MSG[l.msg1_state] || l.msg1_state) : (+l.guide_sent ? 'המדריך נשלח' : 'המדריך טרם נשלח');
+  var m2 = l.msg2_state ? ' · הודעה 2: ' + (MSG[l.msg2_state] || l.msg2_state) : '';
+  return esc(m1 + m2);
+}
+function rowHtml(l){
+  var v = verdict(l), live = isLive(l), a = adNo(l), r = rp(l), nf = !fitOk(l);
+  var tags = (a ? '<span class="tag ad">מודעה ' + a + '</span>' : '') +
+    (r >= 0 ? '<span class="tag rp' + (r + 1) + '">' + esc(RP_SHORT[r]) + '</span>' : '') +
+    (l.fit === 'other_city' ? '<span class="tag nf">הדירה בעיר אחרת</span>' : l.fit === 'buyer' ? '<span class="tag nf">בחיפוש דירה לקנות</span>' : '') +
+    (l.exclusive_at ? '<span class="tag ms">חתם בלעדיות</span>' : '') + (l.sold_at ? '<span class="tag ms">נמכר</span>' : '');
+  return '<div class="row' + (nf ? ' nofit' : '') + '" tabindex="0" role="button" data-id="' + esc(l.id) + '" aria-label="' + esc((l.name || '') + ', ' + (l.status || '')) + '">' +
+    '<div class="nm"><b>' + esc(l.name || 'בלי שם') + '</b><small><bdi>' + esc(l.phone || '') + '</bdi> · ' + esc(ago(l.created_at)) + '</small><div class="tags">' + tags + '</div></div>' +
+    '<div class="sr"><div class="rd">' + (live ? '<span class="live"><i></i>קורא עכשיו</span>' : '<span class="v ' + v.c + '">' + v.t + '</span>') +
+      '<span class="meter" aria-hidden="true"><i style="width:' + Math.min(100, +l.read_depth || 0) + '%"></i></span><span>' + (+l.read_depth || 0) + '% · ' + mins(l.read_seconds) + (+l.visits > 1 ? ' · ' + l.visits + ' ביקורים' : '') + '</span></div>' + clicks(l) + '</div>' +
+    '<div class="src"><small>' + msgLine(l) + '</small></div>' +
+    '<span class="st ' + stCls(l.status) + '">' + esc(l.status || 'חדש') + '</span></div>';
+}
+function renderList(){
+  var rows = filtered(), el = $('#list'); if (!el) return;
+  el.innerHTML = rows.length ? rows.map(rowHtml).join('') : '<div class="empty">' + (LEADS.length ? 'אין לידים שתואמים לסינון.' : 'עוד לא נכנסו לידים מקמפיין המוכרים.<br>ברגע שבעל דירה ישאיר פרטים בטופס, הוא יופיע כאן ואצל רז באותו רגע.') + '</div>';
+}
+
+/* כרטיס ליד: אותה רשומה שרז רואה. עדכון כאן מופיע אצלו מיד, ולהפך */
+function openCard(l){
+  OPEN = l.id;
+  var a = A(l), ad = adNo(l), wa = 'https://wa.me/' + intl(l.phone);
+  var ms = (l.exclusive_at ? '<span>חתם בלעדיות · ' + esc(when(l.exclusive_at)) + '</span>' : '') + (l.sold_at ? '<span>נמכר · ' + esc(when(l.sold_at)) + '</span>' : '');
+  $('#md').innerHTML =
+    '<button class="x" aria-label="סגירה">×</button>' +
+    '<h2 id="mdTitle">' + esc(l.name || 'בלי שם') + '</h2>' +
+    '<p class="note" style="margin:2px 0 0"><bdi>' + esc(l.phone || '') + '</bdi>' + (l.email ? ' · <bdi>' + esc(l.email) + '</bdi>' : '') + ' · נכנס ' + esc(when(l.created_at)) + '</p>' +
+    (ms ? '<div class="mss">' + ms + '</div>' : '') +
+    '<div class="act"><a class="call" href="tel:' + esc(l.phone || '') + '">חיוג</a><a class="wa" href="' + esc(wa) + '" target="_blank" rel="noopener">וואטסאפ</a></div>' +
+    '<div class="do">' + esc(NEXT[l.status] || NEXT['חדש']) + '</div>' +
+    '<h3>מה ענה בטופס</h3><div class="ans">' +
+      '<div class="kv"><small>הדירה בגבעתיים בבעלותך?</small><b>' + esc(lbl(a.own, OWN) || 'לא ענה') + '</b></div>' +
+      '<div class="kv"><small>מתי תכננת למכור?</small><b>' + esc(lbl(a.when, WHEN) || 'לא ענה') + '</b></div></div>' +
+    (!fitOk(l) ? '<div class="fit gap">' + (l.fit === 'buyer' ? 'סימן שהוא בחיפוש דירה לקנות. קיבל את המדריך, ולא נספר כליד של מוכר.' : 'סימן שהדירה שלו בעיר אחרת. קיבל את המדריך, ולא נספר כליד של מוכר.') + '</div>' : '') +
+    '<h3>מאיפה הגיע</h3><div class="grid2">' +
+      '<div class="kv"><small>מודעה</small><b>' + (ad ? 'מודעה ' + ad + ', ' + esc(AD_NAME[ad]) : 'לא ידוע') + (l.fmt ? ' · ' + (l.fmt === 'v' ? 'סרטון' : 'גרפיקה') : '') + '</b></div>' +
+      '<div class="kv"><small>הטופס</small><b>' + esc(OPENER[l.opener] || 'טופס במטא') + '</b></div></div>' +
+    '<h3>ההודעות האוטומטיות</h3><div class="grid2">' +
+      '<div class="kv"><small>הודעה 1: המדריך, בוואטסאפ ובמייל</small><b>' + esc(l.msg1_state ? (MSG[l.msg1_state] || l.msg1_state) : (+l.guide_sent ? 'נשלח' : 'טרם נשלח')) + (l.msg1_at || l.guide_sent_at ? ' · ' + esc(when(l.msg1_at || l.guide_sent_at)) : '') + '</b></div>' +
+      '<div class="kv"><small>הודעה 2: להכיר את רז, למחרת</small><b>' + esc(l.msg2_state ? (MSG[l.msg2_state] || l.msg2_state) : 'עוד לא') + (l.msg2_at ? ' · ' + esc(when(l.msg2_at)) : '') + '</b></div></div>' +
+    '<h3>המדריך</h3><div id="cLive">' + liveBlock(l) + '</div>' +
+    '<h3>פניות לרז מהדפים</h3><div id="cClk">' + clickBlock(l) + '</div>' +
+    '<h3>עדכון</h3><div class="form">' +
+      '<label for="cSt">סטטוס</label><select id="cSt">' + STATUSES.map(function(s){ return '<option' + (s === l.status ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>' +
+      '<label for="cNote">הערה</label><textarea id="cNote" placeholder="מה היה בשיחה? מה הצעד הבא?"></textarea>' +
+      '<button class="save" id="cSave">שמירה</button><div class="msg" id="cMsg" role="status"></div></div>' +
+    (l.notes ? '<h3>הערות</h3><p style="white-space:pre-wrap;font-size:14px">' + esc(l.notes) + '</p>' : '') +
+    '<h3>היסטוריה</h3><ul class="tl" id="cHist"><li><small>טוען...</small></li></ul>';
+  $('#ov').classList.add('on');
+  $('#md .x').onclick = closeCard; $('#md .x').focus();
+  $('#cSave').onclick = function(){ save(l); };
+  api('/sellers/events?id=' + encodeURIComponent(l.id)).then(function(j){ if (OPEN !== l.id) return; $('#cHist').innerHTML = histHtml((j && j.events) || []); }).catch(function(){ if ($('#cHist')) $('#cHist').innerHTML = '<li><small>ההיסטוריה לא נטענה.</small></li>'; });
+}
+function liveBlock(l){
+  var v = verdict(l), live = isLive(l);
+  return '<div class="stat3">' +
+    '<div><b>' + (live ? '<span class="live"><i></i>קורא עכשיו</span>' : esc(v.t)) + '</b><span>מצב הקריאה</span></div>' +
+    '<div><b>' + (+l.read_depth || 0) + '%</b><span>עד איפה קרא</span></div>' +
+    '<div><b>' + mins(l.read_seconds) + '</b><span>זמן קריאה פעיל</span></div>' +
+    '<div><b>' + num(l.visits) + '</b><span>ביקורים במדריך</span></div>' +
+    '<div><b>' + num(l.page_opens) + '</b><span>פתח את דף המדריך</span></div>' +
+    '<div><b>' + num(l.opens) + '</b><span>פתח את המדריך</span></div>' +
+    '<div><b class="sm">' + (l.first_open_at ? esc(when(l.first_open_at)) : '—') + '</b><span>פתיחה ראשונה</span></div>' +
+    '<div><b class="sm">' + (l.last_open_at ? esc(ago(l.last_open_at)) : '—') + '</b><span>פתיחה אחרונה</span></div></div>';
+}
+function clickBlock(l){
+  return '<div class="stat3">' +
+    '<div><b>' + num(l.wa_clicks) + '</b><span>לחיצות וואטסאפ</span></div>' +
+    '<div><b>' + num(l.tel_clicks) + '</b><span>לחיצות חיוג</span></div>' +
+    '<div><b>' + num(l.cta_clicks) + '</b><span>תיאום שיחה</span></div>' +
+    '<div><b class="sm">' + (l.last_click_at ? esc(ago(l.last_click_at)) : '—') + '</b><span>לחיצה אחרונה</span></div></div>';
+}
+var PAGE = { g: 'בדף המדריך', madrich: 'בתוך המדריך', me: 'בדף של רז' };
+var CK = { wa: 'לחץ על וואטסאפ לרז', tel: 'לחץ על חיוג לרז', cta: 'לחץ על תיאום שיחה עם רז' };
+function evText(e){
+  var d = e.detail, o = null; if (typeof d === 'string' && d.charAt(0) === '{') { try { o = JSON.parse(d); } catch (x) {} } else if (d && typeof d === 'object') o = d;
+  switch (e.kind) {
+    case 'click': return (o && CK[o.kind] || 'לחיצה') + (o && PAGE[o.page] ? ' ' + PAGE[o.page] : '');
+    case 'page_open': return 'פתח את דף המדריך';
+    case 'open': return 'פתח את המדריך';
+    case 'read': return 'קרא במדריך' + (d && !o ? ' · ' + d : '');
+    case 'status': return 'סטטוס: ' + (d || '');
+    case 'note': return 'הערה: ' + (d || '');
+    case 'guide_sent': return 'המדריך נשלח' + (d && !o ? ' · ' + d : '');
+    case 'msg': return 'הודעה אוטומטית' + (o ? ': ' + (o.k || o.key || '') + ' ' + (MSG[o.state] || o.state || '') : (d ? ': ' + d : ''));
+    case 'followup': return 'מעקב: ' + (d || '');
+    case 'created': return 'השאיר פרטים בטופס' + (d && !o ? ' · ' + d : '');
+    default: return e.kind + (d && !o ? ': ' + d : '');
+  }
+}
+function histHtml(ev){
+  if (!ev.length) return '<li><small>אין עדיין אירועים.</small></li>';
+  return ev.map(function(e){ return '<li>' + esc(evText(e)) + '<small>' + esc(when(e.at)) + '</small></li>'; }).join('');
+}
+function refreshCardLive(l){ if ($('#cLive')) $('#cLive').innerHTML = liveBlock(l); if ($('#cClk')) $('#cClk').innerHTML = clickBlock(l); }
+function closeCard(){ OPEN = null; $('#ov').classList.remove('on'); }
+function save(l){
+  var st = $('#cSt').value, note = $('#cNote').value.trim(), msg = $('#cMsg'), b = $('#cSave');
+  if (st === l.status && !note) { msg.className = 'msg err'; msg.textContent = 'לא שונה כלום. אפשר לבחור סטטוס או לכתוב הערה.'; return; }
+  b.disabled = true; msg.className = 'msg'; msg.textContent = 'שומר...';
+  var body = { id: l.id }; if (st !== l.status) body.status = st; if (note) body.note = note;
+  api('/sellers/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function(j){ if (!j || !j.ok) throw new Error('x'); return load().then(function(){ var n = LEADS.find(function(x){ return x.id === l.id; }); if (n && OPEN === l.id) { openCard(n); var m = $('#cMsg'); if (m) { m.className = 'msg ok'; m.textContent = 'נשמר. רז רואה את העדכון בדשבורד שלו.'; } } }); })
+    .catch(function(){ b.disabled = false; msg.className = 'msg err'; msg.textContent = 'לא נשמר. נסו שוב.'; });
+}
+
+/* ביצועים ועלויות: ההוצאה מהמודעות במטא, כל השאר מהלידים עצמם (רק בעלי דירות בגבעתיים) */
+function renderPerf(){
+  var cut = Date.now() - DAYS * 864e5;
+  var L = LEADS.filter(fitOk).filter(function(l){ return !l.created_at || Date.parse(l.created_at) >= cut; });
+  function cnt(arr){ return {
+    leads: arr.length, opened: arr.filter(function(l){ return +l.opens > 0; }).length, serious: arr.filter(function(l){ return verdict(l).c === 'good'; }).length,
+    clicked: arr.filter(anyClick).length, meet: arr.filter(function(l){ return MEET_SET.indexOf(l.status) >= 0 || l.exclusive_at; }).length,
+    held: arr.filter(function(l){ return ['פגישה התקיימה', 'חתם בלעדיות', 'נמכר'].indexOf(l.status) >= 0 || l.exclusive_at; }).length,
+    excl: arr.filter(function(l){ return l.exclusive_at; }).length, sold: arr.filter(function(l){ return l.sold_at; }).length,
+    comm: arr.reduce(function(s, l){ return s + (+l.commission || 0); }, 0) }; }
+  var T = cnt(L), ads = (STATS && STATS.ads) || [];
+  var spendT = STATS && STATS.total ? +STATS.total.spend || 0 : ads.reduce(function(s, x){ return s + (+x.spend || 0); }, 0);
+  function pct(a, b){ return b ? Math.round(100 * a / b) + '%' : ''; }
+  function per(sp, n){ return n ? nis(sp / n) : '—'; }
+  var f = [[T.leads, 'בעלי דירות'], [T.opened, 'פתחו את המדריך', pct(T.opened, T.leads)], [T.serious, 'קראו ברצינות', pct(T.serious, T.leads)], [T.clicked, 'פנו לרז מהדפים', pct(T.clicked, T.leads)], [T.meet, 'פגישות שנקבעו', pct(T.meet, T.leads)], [T.held, 'פגישות שהתקיימו', pct(T.held, T.meet)], [T.excl, 'בלעדיויות', pct(T.excl, T.held)], [T.sold, 'נמכרו']];
+  var rows = ['1', '2', '3'].map(function(k){
+    var arr = L.filter(function(l){ return adNo(l) === k; }), c = cnt(arr), s = ads.filter(function(x){ return String(x.ad) === k; }).reduce(function(a, x){ return a + (+x.spend || 0); }, 0);
+    return '<tr><td>מודעה ' + k + '<br><small style="color:var(--muted)">' + esc(AD_NAME[k]) + '</small></td><td class="num">' + (STATS ? nis(s) : '—') + '</td><td class="num">' + c.leads + '</td><td class="num">' + (STATS ? per(s, c.leads) : '—') + '</td><td class="num">' + c.meet + '</td><td class="num">' + (STATS ? per(s, c.meet) : '—') + '</td><td class="num">' + c.excl + '</td><td class="num">' + (STATS ? per(s, c.excl) : '—') + '</td></tr>';
+  }).join('');
+  $('#main').innerHTML =
+    '<div class="bar"><select id="pdays" aria-label="תקופה">' + [7, 14, 30, 60, 90].map(function(d){ return '<option value="' + d + '"' + (d === DAYS ? ' selected' : '') + '>' + d + ' הימים האחרונים</option>'; }).join('') + '</select></div>' +
+    '<div class="kpis">' +
+      '<div class="kpi"><b>' + (STATS ? nis(spendT) : '—') + '</b><span>הוצאה במטא</span></div>' +
+      '<div class="kpi"><b>' + (STATS ? per(spendT, T.leads) : '—') + '</b><span>עלות לבעל דירה</span></div>' +
+      '<div class="kpi"><b>' + (STATS ? per(spendT, T.meet) : '—') + '</b><span>עלות לפגישה</span></div>' +
+      '<div class="kpi"><b>' + (STATS ? per(spendT, T.excl) : '—') + '</b><span>עלות לבלעדיות</span></div>' +
+      '<div class="kpi"><b>' + nis(T.comm) + '</b><span>דמי תיווך ממכירות</span></div>' +
+      '<div class="kpi"><b>' + (STATS && spendT && T.comm ? 'פי ' + (T.comm / spendT).toFixed(1) : '—') + '</b><span>החזר על ההוצאה</span></div>' +
+    '</div>' +
+    (STATS ? '' : '<p class="note">נתוני ההוצאה ממטא עוד לא זמינים. הם יופיעו כאן אוטומטית מהיום הראשון של הקמפיין.</p>') +
+    '<h2 class="sec">המשפך</h2><div class="funnel">' + f.map(function(x){ return '<div><b>' + num(x[0]) + '</b><span>' + esc(x[1]) + '</span>' + (x[2] ? '<em>' + x[2] + '</em>' : '') + '</div>'; }).join('') + '</div>' +
+    '<h2 class="sec">לפי מודעה</h2><div class="tscroll"><table><thead><tr><th>מודעה</th><th class="num">הוצאה</th><th class="num">בעלי דירות</th><th class="num">עלות לליד</th><th class="num">פגישות</th><th class="num">עלות לפגישה</th><th class="num">בלעדיויות</th><th class="num">עלות לבלעדיות</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<p class="note">ליד נספר רק כשבעל דירה בגבעתיים השאיר פרטים. מי שסימן שהדירה בעיר אחרת או שהוא בחיפוש דירה לקנות מקבל את המדריך, ולא נספר כאן.</p>';
+  $('#pdays').onchange = function(){ DAYS = +this.value; loadStats().then(renderPerf); };
+}
+
+$('#main').addEventListener('click', function(e){ var r = e.target.closest('.row'); if (r) { var l = LEADS.find(function(x){ return x.id === r.dataset.id; }); if (l) openCard(l); } });
+$('#main').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { var r = e.target.closest('.row'); if (r && e.target === r) { e.preventDefault(); r.click(); } } });
+$('#ov').addEventListener('click', function(e){ if (e.target.id === 'ov') closeCard(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeCard(); });
+$('#tabs').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; TAB = b.dataset.t; [].slice.call($('#tabs').children).forEach(function(x){ x.classList.toggle('on', x === b); }); if (TAB === 'perf') { $('#main').innerHTML = '<div class="empty">טוען...</div>'; loadStats().then(render); } else render(); });
+// 15/12 גל: בכל מסך כל הלשוניות, באותו סדר. 25/12: משפך מוכרים פתוח לכולם חוץ ממיכל (lands). השרת חוסם גם הוא.
+var TAB_ACCESS={broker:['yad2','sellers'],lands:['kadima','pool','bot','yad2']};   // admin, operator ומי שאין לו תפקיד: הכל
+function tabAllowed(k,role){var a=TAB_ACCESS[role];return !a||a.indexOf(k)>=0;}
+function lockMsg(){var m=document.getElementById('lockMsg');if(!m){m=document.createElement('div');m.id='lockMsg';m.setAttribute('role','status');m.textContent='אין לך הרשאה ללשונית הזו. אם צריך גישה, אפשר לבקש מתום.';document.body.appendChild(m);}m.classList.add('show');clearTimeout(lockMsg.t);lockMsg.t=setTimeout(function(){m.classList.remove('show');},3200);}
+function applyTabLocks(role){[].forEach.call(document.querySelectorAll('.dtabs [data-k]'),function(t){if(tabAllowed(t.dataset.k,role)||t.classList.contains('locked'))return;t.classList.add('locked');t.classList.remove('on');t.removeAttribute('aria-current');t.setAttribute('aria-disabled','true');t.title='אין לך הרשאה ללשונית הזו';if(t.tagName==='A'){t.removeAttribute('href');t.setAttribute('role','link');t.tabIndex=0;}t.onclick=function(e){e.preventDefault();lockMsg();return false;};t.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();lockMsg();}};t.insertAdjacentHTML('afterbegin','<svg class="lk" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>');});}
+$('#out').onclick = function(){ if (MOCK) return; fetch(API + '/auth/logout', { method: 'POST', headers: H() }).catch(function(){}).then(gone); };
+
+function boot(){
+  $('#who').textContent = ME.name || '';
+  applyTabLocks(ME.role);
+  $('#app').hidden = false;
+  if (!tabAllowed('sellers', ME.role)) { $('#tabs').hidden = true; $('#main').innerHTML = '<div class="empty">אין לך הרשאה ללשונית הזו. אם צריך גישה, אפשר לבקש מתום.</div>'; return; }
+  $('#main').innerHTML = '<div class="empty">טוען...</div>';
+  return load().then(function(){ setInterval(function(){ if (!document.hidden) load(); }, 10000); });   // כמו אצל רז: "קורא עכשיו" מתעדכן כל 10 שניות
+}
+if (MOCK) { $('#mockbar').hidden = false; ME = { name: 'תצוגת בדיקה', role: (location.search.match(/role=(\w+)/) || [])[1] || 'admin' }; STATUSES = MOCKDATA.statuses; boot(); return; }
+var s = null; try { s = JSON.parse(localStorage.getItem(SES_KEY) || 'null'); } catch (e) {}
+if (!s || !s.t || Date.parse(s.exp || 0) < Date.now()) { $('#login').style.display = 'flex'; return; }
+TOK = s.t;
+api('/auth/me').then(function(j){ if (!j.ok || j.mustChange) return gone(); ME = j.user; return boot(); }).catch(function(){});
+})();
+</script>
+</body>
+</html>
