@@ -202,6 +202,44 @@ h2.sec{font-size:17px;font-weight:900;margin:18px 0 8px}
 .row>.st{justify-self:end}
 @media (max-width:760px){.row{grid-template-columns:1fr auto}.row .sr,.row .src{grid-column:1/-1}.row>.st{grid-row:1;grid-column:2;align-self:start}}
 @media (max-width:640px){.bar select{flex:1 1 calc(50% - 4px);min-width:0}.bar .chk{flex:1 1 100%}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* הודעות מוצעות + מנהל השיווק (25/12) */
+.callnow{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 14px;border-radius:999px;background:#1fa855;color:#fff;font-weight:900;font-size:14px;text-decoration:none;white-space:nowrap;animation:pulse 1.6s infinite}
+.callnow svg{width:16px;height:16px;flex:none}
+.callnow.big{display:flex;width:100%;min-height:54px;font-size:18px;border-radius:14px;margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){.callnow{animation:none}}
+.sgr{margin-top:6px;font-size:12.5px;font-weight:800;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sgr .p{background:#fff4e5;color:var(--amber);border-radius:999px;padding:2px 9px}
+.sgr .a{background:#fdecec;color:var(--red2);border-radius:999px;padding:2px 9px}
+.sgr .d{color:var(--muted);font-weight:600}
+.tip{display:flex;gap:8px;align-items:flex-start;background:#eaf1ff;color:#1d3f86;border-radius:12px;padding:9px 12px;font-size:14px;line-height:1.5;margin-bottom:12px}
+.tip b{flex:none;font-weight:900}
+.nowbar{background:#fff;border:1px solid #bfe3cc;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.nowbar>b{display:block;font-size:15px;font-weight:900;margin-bottom:4px;color:var(--green)}
+.nowi{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.nowbar>b+.nowi{border-top:0}
+.nowi .nm2{flex:1;min-width:160px}.nowi .nm2 b{font-size:15px}.nowi .nm2 small{display:block;color:var(--muted);font-size:12.5px;line-height:1.45}
+.nowi .al{color:var(--red2);font-weight:800;font-size:13px}
+.smart{background:#0f1216;color:#fff;border-radius:12px;padding:11px 13px;margin-top:12px;font-size:15px;line-height:1.55}
+.smart small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:#ff8a8f;margin-bottom:2px}
+.sug{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.sghead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.sglab{font-size:12.5px;font-weight:900;border-radius:999px;padding:3px 10px;background:#fff4e5;color:var(--amber);white-space:nowrap}
+.sglab.live{background:#e7f7ee;color:#137a3c}.sglab.al{background:#fdecec;color:var(--red2)}
+.sgwhy{font-size:13px;color:var(--muted);line-height:1.45}
+.sgcol{background:#fff8db;border:1px solid #f0dc8a;color:#7a5a00;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:8px}
+.sgalert{background:#fdecec;border:1px solid #f3c4c4;color:var(--red2);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:800}
+.sgsent{color:var(--green);font-size:13.5px;font-weight:800}
+.sgtext{white-space:pre-wrap;background:#F7F7F7;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.sgbtn{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.sgbtn button,.sgbtn a{flex:1;min-width:130px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none;font-family:inherit}
+.sgbtn button{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.sgbtn a{background:#1fa855;color:#fff;border:0}
+.opn{background:#F7F7F7;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6}
+.opn p{margin:0 0 6px}.opn ul{margin:0 0 6px;padding-inline-start:18px}
+.opn .rule{color:var(--red2);font-weight:800;margin:0}
+.sgop{font-size:13.5px;color:var(--muted);margin:-4px 0 10px}
+.fx{background:#e8f5ee;color:var(--green);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px;line-height:1.5}
+.fx:empty{display:none}
 </style>
 </head>
 <body>
@@ -314,18 +352,238 @@ function clicks(l){
 }
 function anyClick(l){ return (+l.wa_clicks || 0) + (+l.tel_clicks || 0) + (+l.cta_clicks || 0) > 0; }
 
+/* ── הודעות מוצעות לכל ליד מוכר (גל 25/12, MESSAGES-SUGGEST.md) ─────────────────────────────
+   כל הנוסחים כאן, בטבלה אחת, כדי שגל יערוך בקלות. אותו קוד בדשבורד של תום ובדשבורד של רז.
+   חוק: אף נוסח לא חושף שאנחנו רואים קריאה (בלי פרק, בלי דקות, בלי "ראיתי שפתחת").
+   {שם} = שם פרטי · {קישור} = הקישור האישי למדריך · {פרק} / {שורה} = לפי מתי תכננת למכור */
+var SG = {
+  text: {
+    live: 'היי {שם}, רז כאן 🙂 יצא לך להציץ במדריך? אם עולה שאלה על הדירה, אני זמין עכשיו לכמה דקות.',
+    noanswer: 'היי {שם}, רז מקבוצת תום הרוש. ניסיתי לתפוס אותך לגבי הדירה בגבעתיים. מתי נוח לדבר כמה דקות?',
+    meeting: 'היי {שם}, רז כאן. מזכיר את הפגישה שלנו מחר. אם נוח, כדאי שיהיו בהישג יד נסח טאבו או חוזה הרכישה, ונעבור על הכל יחד.',
+    serious: [
+      'היי {שם}, רז כאן. לפי מה שסיפרת, הדירה כבר בשוק. יש שלושה דברים שאני בודק בכל דירה שמפורסמת יותר מחודש, ואף אחד מהם הוא לא המחיר. אשמח להעיף מבט ולהגיד בכנות מה אני רואה. מתי נוח לשיחה קצרה?',
+      'היי {שם}, רז כאן. לפני שמפרסמים, הכי שווה להגיע לשבוע הראשון עם מחיר נכון ועם תיק נכס מוכן. אשמח לעבור על הדירה ולבנות את זה יחד. מתי נוח לשיחה של 10 דקות?',
+      'היי {שם}, רז כאן. שנה זה זמן מצוין להתכונן. יש כמה דברים קטנים שאפשר לעשות כבר עכשיו, והם מעלים את המחיר בהמשך. מתאים לעבור עליהם בשיחה קצרה?',
+      'היי {שם}, רז כאן. אם זה יעזור, אפשר לקבל ממני הערכה כנה כמה הדירה שווה היום בשוק של גבעתיים, בלי שום התחייבות. מתי נוח?'
+    ],
+    back: 'היי {שם}, רז כאן. עלתה לי מחשבה על הדירה שלך בגבעתיים. משהו השתנה מאז שהשארת פרטים?',
+    skim: 'היי {שם}, רז כאן. שאלה קצרה: מה הכי מעסיק אותך כרגע לגבי הדירה, המחיר או העיתוי?',
+    notopen: 'היי {שם}, רז כאן. אם עוד לא יצא לך לפתוח את המדריך, הייתי מתחיל מהפרק "{פרק}". {שורה}\n{קישור}',
+    notopen3: 'היי {שם}, רז כאן. לא רוצה להעמיס, רק לוודא שהמדריך הגיע. אם נוח יותר לשמוע את העיקר בשיחה של 5 דקות, אני זמין.',
+    other_city: 'היי {שם}, רז מקבוצת תום הרוש. הבנתי שהדירה לא בגבעתיים. אם זה יעזור, אשמח לחבר אותך למתווך מהקבוצה שעובד באזור שלך.',
+    buyer: 'היי {שם}, רז מקבוצת תום הרוש. הבנתי שהחיפוש הוא דווקא לקנייה. מה התקציב וכמה חדרים? אשלח מה שיש לנו בגבעתיים וברמת גן.',
+    opener: 'היי {שם}, רז מקבוצת תום הרוש. השארת פרטים לגבי המדריך על הדירה בגבעתיים, יש לך שתי דקות?'
+  },
+  // לפי "מתי תכננת למכור": הפרק במדריך והשורה שאחריו (0 מפורסמת · 1 בחודשים הקרובים · 2 בתוך שנה · 3 רק בבדיקה)
+  chapter: [
+    ['אחרי 90 יום', 'למי שהדירה כבר בשוק, זה הפרק שעושה הכי הרבה סדר.'],
+    ['החלון', 'לפני שמפרסמים, זה הפרק שהכי שווה לקרוא.'],
+    ['ההכנה', 'כשיש עוד זמן עד המכירה, שם נמצא היתרון הכי גדול.'],
+    ['המחיר', 'הוא מסביר איך נקבע המחיר באמת, בלי שום התחייבות.']
+  ],
+  questions: ['מה אמרו הקונים שהגיעו ולא הציעו?', 'איך הגעת למחיר שחשבת עליו?', 'מה צריך לקרות כדי שזה יהיה הזמן הנכון?', 'מה גרם לבדוק דווקא עכשיו?'],
+  alwaysQ: 'מי עוד שותף להחלטה?',
+  rule: 'לא אומרים בשיחה שראינו מה נקרא במדריך.',
+  clickedAlert: 'פנה אליך מהמדריך. לבדוק בוואטסאפ ובשיחות שלא נענו',
+  label: { live: 'קורא עכשיו', clicked: 'פנה אליך מהמדריך', noanswer: 'לא ענה לשיחה', meeting: 'תזכורת לפגישה', serious: 'מוכן לשיחה',
+    back: 'חזר אחרי הפסקה', skim: 'פתח, עוד לא קרא לעומק', notopen: 'עוד לא פתח', notopen3: 'לא פתח כמה ימים', other_city: 'דירה בעיר אחרת', buyer: 'מחפש לקנות' },
+  // שורת "למה ההודעה הזו": פנימית לרז ולתום, לעולם לא בתוך ההודעה
+  why: {
+    live: 'נמצא במדריך ממש עכשיו, כבר כמה דקות. זה הרגע הכי טוב לשיחה.',
+    clicked: 'לחץ לפנות אליך מאחד הדפים ב־24 השעות האחרונות, והסטטוס עוד לא עודכן.',
+    noanswer: 'לא ענה לשיחה. הודעה קצרה עם שאלה פשוטה מחזירה הכי הרבה תשובות.',
+    meeting: 'נקבעה פגישה. לשלוח יום לפניה.',
+    serious: ['קרא ברצינות והדירה כבר בשוק', 'קרא ברצינות ומתכנן למכור בחודשים הקרובים', 'קרא ברצינות ומתכנן למכור בתוך שנה', 'קרא ברצינות ועוד רק בודק'],
+    seriousTail: ': זה הרגע להציע שיחה.',
+    back: 'חזר למדריך אחרי כמה ימים בלי ביקור. משהו מעסיק אותו עכשיו.',
+    skim: 'פתח את המדריך ועוד לא קרא לעומק. שאלה פתוחה אחת פותחת שיחה.',
+    notopen: 'עוד לא פתח את המדריך. מפנים לפרק אחד שמתאים למה שענה, בלי לחץ.',
+    notopen3: 'כמה ימים בלי פתיחה. הודעה אחרונה ורגועה, ומציעים שיחה קצרה במקום.',
+    other_city: 'סימן שהדירה בעיר אחרת. מציעים חיבור למתווך מהקבוצה.',
+    buyer: 'סימן שהוא בחיפוש דירה לקנות. מעבירים למה שיש לנו לקנייה.',
+    early: 'המדריך נשלח לפני פחות משלוש שעות. עוד מוקדם לפנות.'
+  },
+  LIVE_SECS: 180,          // קורא עכשיו לפחות 3 דקות בביקור הזה → "להתקשר עכשיו"
+  COLLIDE_H: 20            // הודעה אוטומטית או ידנית בפחות מ־20 שעות → שורה צהובה
+};
+SG.NOANS = ['אין מענה 1', 'אין מענה 2', 'אין מענה 3'];
+SG.DONE = ['פגישה התקיימה', 'חתם בלעדיות', 'נמכר', 'לא רלוונטי', 'מספר לא תקין'];
+SG.OPEN = ['חדש', 'אין מענה 1', 'אין מענה 2', 'אין מענה 3'];
+
+function sgAns(l) { var a = l.answers; if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = {}; } } return a || {}; }
+function sgWhen(l) {   // 0..3 לפי התשובה לשאלה השנייה, -1 אם אין
+  var a = sgAns(l), w = a.when, L = ['הדירה כבר מפורסמת', 'בחודשים הקרובים', 'בתוך שנה', 'עוד אין תוכנית, רק בבדיקה'], O = { 'עד שנה': 2, 'רק בודק, בלי תוכנית': 3 };
+  if (a.when_i != null && a.when_i !== '' && +a.when_i >= 0) return +a.when_i;
+  if (w && typeof w === 'object') { if (w.i != null) return +w.i; w = w.t || w.label || ''; }
+  if (typeof w === 'number' || /^\d+$/.test(String(w || ''))) return +w;
+  var i = L.indexOf(String(w || '')); if (i >= 0) return i;
+  return O[String(w || '')] != null ? O[String(w || '')] : -1;
+}
+function sgFirst(l) { return String(l.name || '').trim().split(/\s+/)[0] || ''; }
+function sgFill(t, l) {
+  var w = sgWhen(l), ch = SG.chapter[w >= 0 ? w : 3];
+  return t.replace(/\{שם\}/g, sgFirst(l)).replace(/\{פרק\}/g, ch[0]).replace(/\{שורה\}/g, ch[1])
+    .replace(/\{קישור\}/g, 'https://tom-harush.co.il/raz-meir-cohen/g/?t=' + (l.token || ''));
+}
+function sgIlDay(t) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(t)); }
+function sgIlHour(t) { return +new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', hour12: false }).format(new Date(t)); }
+function sgAgo(ms) { var m = Math.round(ms / 60000); if (m < 60) return m + ' דקות'; var h = Math.round(m / 60); return h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : h + ' שעות'; }
+function sgAt(t) { return new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(t)); }
+// כמה שניות קורא בביקור הזה. visit_secs מהשרת אם קיים, אחרת הערכה: הזמן מאז הפתיחה, לא יותר מסך הקריאה
+function sgVisitSecs(l, now) {
+  if (l.visit_secs != null && l.visit_secs !== '') return +l.visit_secs;
+  if (!l.last_open_at) return 0;
+  return Math.min((now - Date.parse(l.last_open_at)) / 1000, +l.read_seconds || 0);
+}
+function sgLive(l, now) { return !!l.last_seen_at && now - Date.parse(l.last_seen_at) < 45000; }
+
+/* מחזיר: null (אין מה להציע) או { key, label, why, text?, call?, alert?, sent?, collide? }.
+   סדר העדיפויות לפי המסמך; בדיקת "לא מתאים" (עיר אחרת / קונה) לפני הודעות הדירה, כדי שקונה לא יקבל הודעה על "הדירה שלך". */
+function suggest(l, now) {
+  now = now || Date.now();
+  if (l.funnel && l.funnel !== 'sellers') return null;
+  if (SG.DONE.indexOf(l.status) >= 0) return null;
+  var w = sgWhen(l), r = null, opens = +l.opens || 0, secs = +l.read_seconds || 0, depth = +l.read_depth || 0, visits = +l.visits || 0;
+  if (sgLive(l, now) && sgVisitSecs(l, now) >= SG.LIVE_SECS) r = { key: 'live', call: true, text: SG.text.live };
+  else if (l.last_click_at && now - Date.parse(l.last_click_at) < 864e5 && (+l.wa_clicks || +l.tel_clicks || +l.cta_clicks) && SG.OPEN.indexOf(l.status || 'חדש') >= 0) r = { key: 'clicked', alert: SG.clickedAlert };
+  else if (l.fit === 'other_city' || l.fit === 'buyer') r = { key: l.fit, text: SG.text[l.fit] };
+  else if (SG.NOANS.indexOf(l.status) >= 0) r = { key: 'noanswer', text: SG.text.noanswer };
+  else if (l.status === 'נקבעה פגישה') {
+    var md = l.reminder_at ? sgIlDay(l.reminder_at) : '', tmr = sgIlDay(now + 864e5);
+    r = { key: 'meeting', text: SG.text.meeting };
+    if (!md) r.why = 'נקבעה פגישה, אבל אין מועד בכרטיס. כדאי לרשום מתי, ואז ההודעה תוצע יום לפני.';
+    else if (md === tmr) r.why = 'הפגישה מחר. זה הזמן לשלוח את התזכורת.';
+    else if (md > tmr) r.why = 'הפגישה ב' + sgAt(l.reminder_at) + '. את התזכורת שולחים יום לפני.';
+    else r.why = 'הפגישה היום או שכבר עברה. אם התקיימה, לעדכן סטטוס.';
+  }
+  else if ((secs >= 240 && depth >= 50) || visits >= 2 || secs >= 600) r = { key: 'serious', text: SG.text.serious[w >= 0 ? w : 3], why: SG.why.serious[w >= 0 ? w : 3] + SG.why.seriousTail };
+  else if (opens && l.last_open_at && sgIlDay(l.last_open_at) === sgIlDay(now) && l.first_open_at && now - Date.parse(l.first_open_at) >= 2 * 864e5) r = { key: 'back', text: SG.text.back };
+  else if (opens) r = { key: 'skim', text: SG.text.skim };
+  else {
+    var sent = l.msg1_at || l.guide_sent_at || l.created_at, age = sent ? now - Date.parse(sent) : 0;
+    if (age >= 3 * 864e5) r = { key: 'notopen3', text: SG.text.notopen3 };
+    else if (age >= 3 * 36e5 || (sent && sgIlDay(sent) < sgIlDay(now) && sgIlHour(now) >= 8)) r = { key: 'notopen', text: SG.text.notopen };
+    else return { key: 'early', label: SG.label.notopen, why: SG.why.early, wait: true };
+  }
+  r.label = SG.label[r.key]; if (!r.why) r.why = SG.why[r.key];
+  if (r.text) r.text = sgFill(r.text, l);
+  // כבר נשלחה ידנית הודעה מהמצב הזה → לא מציעים אותה שוב
+  if (r.text && l.last_followup === 'm:' + r.key) { r.sent = true; r.sentAgo = l.last_followup_at ? sgAgo(now - Date.parse(l.last_followup_at)) : ''; }
+  // התנגשות עם הודעה שכבר יצאה (אוטומטית או ידנית) בפחות מ־20 שעות
+  if (r.text && !r.sent) {
+    var last = 0, kind = '';
+    // "עוד לא פתח" נבנתה בדיוק כהמשך להודעה 1, אז הודעה 1 לא נחשבת לה התנגשות
+    [['msg1_at', 'אוטומטית'], ['msg2_at', 'אוטומטית'], ['last_followup_at', 'ממך']].forEach(function (p) { if (p[0] === 'msg1_at' && r.key === 'notopen') return; var t = l[p[0]] ? Date.parse(l[p[0]]) : 0; if (t > last) { last = t; kind = p[1]; } });
+    if (last && now - last < SG.COLLIDE_H * 36e5 && r.key !== 'live') {
+      var at = last + SG.COLLIDE_H * 36e5, h = sgIlHour(at);
+      if (h < 8) at += (9 - h) * 36e5; else if (h >= 22) at += (33 - h) * 36e5;   // לא בלילה: מזיזים לבוקר
+      r.collide = 'יצאה לו הודעה ' + kind + ' לפני ' + sgAgo(now - last) + '. עדיף לשלוח אחרי ' + sgAt(at) + '.';
+    }
+  }
+  return r;
+}
+function sgOpener(l) {
+  var w = sgWhen(l), q = [];
+  if (w >= 0) q.push(SG.questions[w]);
+  q.push(SG.alwaysQ);
+  return { text: sgFill(SG.text.opener, l), questions: q, rule: SG.rule };
+}
+function sgWa(phone, text) { var d = String(phone || '').replace(/\D/g, ''); if (d.charAt(0) === '0') d = '972' + d.slice(1); return 'https://wa.me/' + d + '?text=' + encodeURIComponent(text || ''); }
+function sgCopy(text) {
+  function old() { var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(t); }
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(old);
+  return new Promise(function (ok) { old(); ok(); });
+}
+
+/* ── הדשבורד כמנהל השיווק (גל 25/12): כל סטטוס מפעיל או עוצר משהו ───────────────────────────
+   say = מה רואים אחרי השמירה (רק מה שבאמת קורה). todo = מה שהסוויפ בשרת (tom-funnel) קורא מהסטטוס, עוד לא מחווט.
+   remindDays = הדשבורד קובע לבד תזכורת לרז (reminder_at). needsTime = לבקש מועד פגישה. */
+SG.actions = {
+  'ענה': { say: 'נרשם שדיברתם. התזכורות האוטומטיות ללידים שעוד לא דיברו עם רז לא יוצאות אליו, וההודעה הבאה מותאמת לשלב שלו.', todo: 'stop d2/d6/d14 reminders' },
+  'נקבעה פגישה': { needsTime: true, say: 'הפגישה נרשמה. ההודעות האוטומטיות לא יוצאות אליו, ויום לפני הפגישה תופיע כאן הודעת תזכורת מוכנה.', todo: 'stop all · meeting-confirm service template (no link) · Raz reminder 1h before reminder_at with lead brief' },
+  'אין מענה 1': { say: 'במקום עוד שיחה, הודעה קצרה מוכנה בכרטיס. ניסיון חוזר: {retry}.', todo: 'Raz retry task at a different hour' },
+  'אין מענה 2': { say: 'במקום עוד שיחה, הודעה קצרה מוכנה בכרטיס. ניסיון חוזר: {retry}.', todo: 'Raz retry task at a different hour' },
+  'אין מענה 3': { say: 'ניסיון אחרון בטלפון. ההודעה הקצרה בכרטיס עושה את העבודה טוב יותר משיחה רביעית.', todo: 'Raz retry task at a different hour' },
+  'פולואפ חם': { say: 'נשאר אצל רז לשיחה קבועה. התזכורות האוטומטיות לא יוצאות אליו.', todo: 'stop d2/d6/d14 reminders' },
+  'פולואפ קר': { remindDays: 90, say: 'עובר לשמירת קשר בלי לחץ, ונקבעה לרז תזכורת לשיחה יזומה בעוד 3 חודשים.', todo: 'weekly nurture (cat 6) on · stop d2/d6/d14' },
+  'פגישה לא התקיימה': { say: 'לתאם מועד חדש. ההודעות האוטומטיות עדיין לא יוצאות אליו.', todo: 'keep all stopped' },
+  'פגישה התקיימה': { say: 'השלב הבא: הצעת בלעדיות, כל עוד הפגישה טרייה.', todo: 'keep all stopped' },
+  'חתם בלעדיות': { say: 'בלעדיות. נספרת בדוח לתום, וההודעות האוטומטיות לא יוצאות אליו.', todo: 'count in Tom report · stop all' },
+  'נמכר': { say: 'נמכר. נספר בדוח לתום. את דמי התיווך רושמים בכרטיס של רז.', todo: 'sold list for week 2 · stop all' },
+  'לא רלוונטי': { say: 'יוצא מכל ההודעות.', todo: 'exit all messaging (remarketing only if a Givatayim owner)' },
+  'מספר לא תקין': { say: 'יוצא מהוואטסאפ. אם יש מייל, ממשיכים רק במייל.', todo: 'exit WhatsApp, email only' }
+};
+function sgRetry(now) { var h = sgIlHour(now || Date.now()); return h < 13 ? 'היום אחרי 18:00' : 'מחר בבוקר, לפני 10:00'; }
+function sgActionSay(status, now) { var a = SG.actions[status]; return a ? a.say.replace('{retry}', sgRetry(now)) : ''; }
+function sgPlusDays(n) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(Date.now() + n * 864e5)); }
+
+/* "מה הכי נכון לעשות עכשיו": שורה אחת, כמו משווק בכיר שקורא את הכרטיס. פנימי לרז ולתום (מותר לדבר כאן על הקריאה) */
+function sgNext(l, now) {
+  now = now || Date.now();
+  var st = l.status || 'חדש', w = sgWhen(l), secs = +l.read_seconds || 0, depth = +l.read_depth || 0, opens = +l.opens || 0;
+  var serious = (secs >= 240 && depth >= 50) || (+l.visits || 0) >= 2 || secs >= 600;
+  var ripe = ['הדירה כבר בשוק, וכל שבוע שעובר עולה לו כסף', 'מתכנן למכור בחודשים הקרובים, זה בדיוק החלון', 'יש לו עוד שנה, יש זמן להכין את הדירה נכון', 'רק בודק, אז בונים אמון בלי לחץ'][w] || '';
+  var age = l.created_at ? now - Date.parse(l.created_at) : 0, q = w >= 0 ? SG.questions[w] : SG.alwaysQ;
+  if (st === 'חתם בלעדיות') return 'בלעדיות. מכאן ליווי צמוד עד מכירה, ועדכון קצר כל שבוע גם כשאין חדש.';
+  if (st === 'נמכר') return 'נמכר. לרשום דמי תיווך, ולבקש ממנו המלצה כל עוד השמחה טרייה.';
+  if (st === 'פגישה התקיימה') return 'אחרי פגישה: להציע בלעדיות בתוך יומיים, כשהכל עוד טרי.';
+  if (st === 'לא רלוונטי' || st === 'מספר לא תקין') return 'יצא מההודעות. אין מה לעשות כרגע.';
+  if (sgLive(l, now) && sgVisitSecs(l, now) >= SG.LIVE_SECS) return 'נמצא במדריך עכשיו כבר כמה דקות. להתקשר עכשיו: זה הרגע שהכי קל לו לענות.';
+  if (sgLive(l, now)) return 'נמצא במדריך ממש עכשיו. אם הוא נשאר עוד כמה דקות, יופיע כאן כפתור להתקשר.';
+  if (l.last_click_at && now - Date.parse(l.last_click_at) < 864e5 && SG.OPEN.indexOf(st) >= 0) return 'פנה אליך בעצמו מהדפים. לחזור אליו לפני כל ליד אחר, ולבדוק וואטסאפ ושיחות שלא נענו.';
+  if (l.fit === 'other_city') return 'הדירה שלו לא בגבעתיים. הודעה אחת עם הצעה לחבר אותו למתווך מהקבוצה, וזהו.';
+  if (l.fit === 'buyer') return 'הוא מחפש לקנות, לא למכור. לשאול תקציב וחדרים, ולהעביר למה שיש לנו.';
+  if (st === 'חדש') {
+    if (age < 36e5) return 'ליד טרי מהשעה האחרונה. להתקשר עכשיו, ולפתוח מהשאלה: "' + q + '"';
+    return 'עוד לא דיברו איתו. להתקשר היום' + (serious ? ': הוא כבר עמוק במדריך, השיחה תהיה חמה.' : (ripe ? '. ' + ripe + '.' : '.'));
+  }
+  if (SG.NOANS.indexOf(st) >= 0) return 'לא ענה. במקום עוד שיחה, הודעה קצרה (מוכנה למטה), וניסיון חוזר ' + sgRetry(now) + '.';
+  if (st === 'נקבעה פגישה') return l.reminder_at ? 'נקבעה פגישה ל' + sgAt(l.reminder_at) + '. יום לפני, לשלוח את התזכורת המוכנה עם מה להביא.' : 'נקבעה פגישה, אבל אין מועד בכרטיס. לרשום מתי, וההודעה לפני הפגישה תוצע לבד.';
+  if (st === 'פגישה לא התקיימה') return 'הפגישה לא התקיימה. לתאם מועד חדש היום, בהודעה קצרה ובלי להאשים.';
+  if (st === 'פולואפ קר') return 'עוד לא בשל. שומרים על קשר בלי לחץ, ושיחה יזומה ' + (l.reminder_at ? 'ב־' + String(l.reminder_at).slice(0, 10).split('-').reverse().join('.') : 'בעוד 3 חודשים') + '.';
+  if (serious) return 'קרא ברצינות. ' + (ripe ? ripe + '. ' : '') + 'זה הרגע להציע שיחה קצרה או פגישה.';
+  if (opens) return 'שומרים על קשר. ' + (ripe ? ripe + '. ' : '') + 'ההודעה המוצעת מתאימה לשלב שלו.';
+  return 'עוד לא פתח את המדריך. הודעה אחת קצרה שמפנה לפרק אחד, ואז לחכות.';
+}
+
+/* טיפ אחד בראש הרשימה: איך להוציא יותר מהדשבורד, לפי מה שקורה בו עכשיו */
+function sgTip(leads, now) {
+  now = now || Date.now();
+  var L = leads.filter(function (l) { return (!l.fit || l.fit === 'ok') && !+l.qa; });
+  var stale = L.filter(function (l) { return (l.status || 'חדש') === 'חדש' && l.created_at && now - Date.parse(l.created_at) > 864e5; }).length;
+  var clicked = L.filter(function (l) { return l.last_click_at && now - Date.parse(l.last_click_at) < 864e5 && SG.OPEN.indexOf(l.status || 'חדש') >= 0; }).length;
+  var noans = L.filter(function (l) { return SG.NOANS.indexOf(l.status) >= 0 && !/^m:/.test(l.last_followup || ''); }).length;
+  var meetNoTime = L.filter(function (l) { return l.status === 'נקבעה פגישה' && !l.reminder_at; }).length;
+  if (clicked) return clicked === 1 ? 'ליד אחד פנה אליך מהדפים ועוד לא עודכן. הוא הכי חם ברשימה.' : clicked + ' לידים פנו אליך מהדפים ועוד לא עודכנו. הם הכי חמים ברשימה.';
+  if (stale) return (stale === 1 ? 'ליד חדש אחד מחכה' : stale + ' לידים חדשים מחכים') + ' יותר מיום. שיחה קצרה ועדכון סטטוס, וההודעות האוטומטיות יודעות לבד מה לעשות.';
+  if (noans) return (noans === 1 ? 'למי שלא ענה' : 'ל־' + noans + ' שלא ענו') + ' עוד לא יצאה הודעה קצרה. היא מוכנה בכרטיס, שתי לחיצות.';
+  if (meetNoTime) return (meetNoTime === 1 ? 'פגישה אחת בלי מועד' : meetNoTime + ' פגישות בלי מועד') + ' בכרטיס. כשהמועד רשום, התזכורת לפני הפגישה מוצעת לבד.';
+  var T = ['אחרי כל שיחה מעדכנים סטטוס. כל סטטוס מפעיל או עוצר משהו בשיווק.', 'הודעה מוצעת נשלחת בשתי לחיצות, להעתיק או לפתוח בוואטסאפ, וזה נרשם לבד.', '"עכשיו כדאי" בראש הרשימה מראה מי הכי חם ברגע זה. שווה להציץ בו כמה פעמים ביום.'];
+  return T[Math.floor(now / 36e5) % T.length];
+}
+/* ── סוף מנוע ההודעות ── */
+
 /* ?mock=1 בלבד: נתונים לדוגמה במבנה של החוזה (CONTRACT.md), בלי שום ליד אמיתי. הדף האמיתי קורא רק מ־tom-funnel */
 var MOCKDATA = (function(){
   var now = Date.now(); function t(min){ return new Date(now - min * 60000).toISOString(); }
   return {
     statuses: ['חדש', 'אין מענה 1', 'אין מענה 2', 'אין מענה 3', 'ענה', 'נקבעה פגישה', 'פגישה לא התקיימה', 'פגישה התקיימה', 'חתם בלעדיות', 'נמכר', 'פולואפ חם', 'פולואפ קר', 'לא רלוונטי', 'מספר לא תקין'],
     leads: [
-      { id: 'm1', funnel: 'sellers', name: 'דוגמה א׳', phone: '050-0000001', email: 'a@example.com', created_at: t(14), status: 'חדש', answers: { own: 'כן, שלי או של המשפחה', when: 'הדירה כבר מפורסמת' }, opener: 'on', angle: '5', fmt: 'g', fit: 'ok', guide_sent: 1, guide_sent_at: t(13), msg1_state: 'read', msg1_at: t(13), opens: 2, page_opens: 1, read_depth: 46, read_seconds: 150, visits: 2, first_open_at: t(11), last_open_at: t(1), last_seen_at: t(0.2), wa_clicks: 1, tel_clicks: 0, cta_clicks: 0, last_click_at: t(2) },
-      { id: 'm2', funnel: 'sellers', name: 'דוגמה ב׳', phone: '050-0000002', created_at: t(60 * 26), status: 'נקבעה פגישה', answers: { own: 'כן, שלי או של המשפחה', when: 'בחודשים הקרובים' }, opener: 'pre', angle: '6', fmt: 'v', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg1_at: t(60 * 26), msg2_state: 'delivered', msg2_at: t(60 * 3), opens: 3, page_opens: 2, read_depth: 92, read_seconds: 610, visits: 3, first_open_at: t(60 * 25), last_open_at: t(60 * 5), wa_clicks: 2, tel_clicks: 1, cta_clicks: 1, last_click_at: t(60 * 5), notes: 'דוגמה: רוצה לשמוע על מחיר נכון לפני שמפרסם.' },
-      { id: 'm3', funnel: 'sellers', name: 'דוגמה ג׳', phone: '050-0000003', created_at: t(60 * 50), status: 'אין מענה 1', answers: { own: 'כן, שלי או של המשפחה', when: 'בתוך שנה' }, opener: 'pre', angle: '1', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'delivered', msg1_at: t(60 * 50), msg2_state: 'sent', msg2_at: t(60 * 26), opens: 1, page_opens: 1, read_depth: 12, read_seconds: 18, visits: 1, first_open_at: t(60 * 49), last_open_at: t(60 * 49), wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
-      { id: 'm4', funnel: 'sellers', name: 'דוגמה ד׳', phone: '050-0000004', created_at: t(60 * 24 * 6), status: 'חתם בלעדיות', exclusive_at: t(60 * 24), answers: { own: 'כן, שלי או של המשפחה', when: 'הדירה כבר מפורסמת' }, opener: 'on', angle: '5', fmt: 'v', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg2_state: 'read', opens: 4, page_opens: 2, read_depth: 100, read_seconds: 840, visits: 4, first_open_at: t(60 * 24 * 6), last_open_at: t(60 * 24 * 2), wa_clicks: 3, tel_clicks: 2, cta_clicks: 1, last_click_at: t(60 * 24 * 2) },
-      { id: 'm5', funnel: 'sellers', name: 'דוגמה ה׳', phone: '050-0000005', created_at: t(60 * 30), status: 'פולואפ קר', answers: { own: 'כן, שלי או של המשפחה', when: 'עוד אין תוכנית, רק בבדיקה' }, opener: 'pre', angle: '6', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg2_state: 'not_ready', opens: 1, page_opens: 1, read_depth: 85, read_seconds: 40, visits: 1, first_open_at: t(60 * 29), last_open_at: t(60 * 29), wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
-      { id: 'm6', funnel: 'sellers', name: 'דוגמה ו׳', phone: '050-0000006', created_at: t(60 * 5), status: 'חדש', answers: { own: 'לא, הדירה שלי בעיר אחרת', when: 'בחודשים הקרובים' }, opener: 'on', angle: '1', fmt: 'g', fit: 'other_city', guide_sent: 1, msg1_state: 'email', opens: 0, page_opens: 0, read_depth: 0, read_seconds: 0, visits: 0, wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 }
+      { id: 'm1', funnel: 'sellers', token: 'T1', name: 'דוגמה קוראת', phone: '050-0000001', created_at: t(70), status: 'חדש', answers: { own: 'כן, שלי או של המשפחה', when: 'בחודשים הקרובים' }, opener: 'pre', angle: '6', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg1_at: t(69), opens: 1, page_opens: 1, read_depth: 38, read_seconds: 230, visits: 1, first_open_at: t(5), last_open_at: t(4.5), last_seen_at: t(0.2), wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
+      { id: 'm2', funnel: 'sellers', token: 'T2', name: 'דוגמה פנתה', phone: '050-0000002', created_at: t(60 * 5), status: 'חדש', answers: { own: 'כן, שלי או של המשפחה', when: 'הדירה כבר מפורסמת' }, opener: 'on', angle: '5', fmt: 'v', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg1_at: t(60 * 5), opens: 1, page_opens: 1, read_depth: 60, read_seconds: 140, visits: 1, first_open_at: t(60 * 3), last_open_at: t(60 * 3), wa_clicks: 1, tel_clicks: 0, cta_clicks: 0, last_click_at: t(60 * 2) },
+      { id: 'm3', funnel: 'sellers', token: 'T3', name: 'דוגמה רצינית', phone: '050-0000003', created_at: t(60 * 26), status: 'ענה', answers: { own: 'כן, שלי או של המשפחה', when: 'הדירה כבר מפורסמת' }, opener: 'on', angle: '5', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg1_at: t(60 * 26), msg2_state: 'delivered', msg2_at: t(60 * 22), opens: 3, page_opens: 2, read_depth: 92, read_seconds: 610, visits: 3, first_open_at: t(60 * 25), last_open_at: t(60 * 5), wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
+      { id: 'm4', funnel: 'sellers', token: 'T4', name: 'דוגמה לא ענתה', phone: '050-0000004', created_at: t(60 * 30), status: 'אין מענה 1', answers: { own: 'כן, שלי או של המשפחה', when: 'בתוך שנה' }, opener: 'pre', angle: '1', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'delivered', msg1_at: t(60 * 30), opens: 0, read_depth: 0, read_seconds: 0, visits: 0, wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
+      { id: 'm5', funnel: 'sellers', token: 'T5', name: 'דוגמה פגישה', phone: '050-0000005', created_at: t(60 * 24 * 4), status: 'נקבעה פגישה', reminder_at: new Date(now + 864e5 + 2 * 36e5).toISOString().slice(0, 16), answers: { own: 'כן, שלי או של המשפחה', when: 'בחודשים הקרובים' }, opener: 'pre', angle: '6', fmt: 'v', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg2_state: 'read', msg1_at: t(60 * 24 * 4), msg2_at: t(60 * 24 * 3), opens: 2, read_depth: 80, read_seconds: 400, visits: 2, first_open_at: t(60 * 24 * 4), last_open_at: t(60 * 24 * 2), wa_clicks: 1, tel_clicks: 0, cta_clicks: 1, last_click_at: t(60 * 24 * 2) },
+      { id: 'm6', funnel: 'sellers', token: 'T6', name: 'דוגמה חזרה', phone: '050-0000006', created_at: t(60 * 24 * 4), status: 'פולואפ קר', reminder_at: '2027-03-20', answers: { own: 'כן, שלי או של המשפחה', when: 'עוד אין תוכנית, רק בבדיקה' }, opener: 'pre', angle: '6', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg1_at: t(60 * 24 * 4), msg2_state: 'read', msg2_at: t(60 * 24 * 3), opens: 2, read_depth: 30, read_seconds: 90, visits: 1, first_open_at: t(60 * 24 * 4), last_open_at: t(40), wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
+      { id: 'm7', funnel: 'sellers', token: 'T7', name: 'דוגמה רפרפה', phone: '050-0000007', created_at: t(60 * 28), status: 'חדש', answers: { own: 'כן, שלי או של המשפחה', when: 'בתוך שנה' }, opener: 'pre', angle: '1', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg1_at: t(60 * 28), msg2_state: 'sent', msg2_at: t(60 * 2), opens: 1, read_depth: 9, read_seconds: 14, visits: 1, first_open_at: t(60 * 27), last_open_at: t(60 * 27), wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
+      { id: 'm8', funnel: 'sellers', token: 'T8', name: 'דוגמה לא פתחה', phone: '050-0000008', created_at: t(60 * 4), status: 'חדש', answers: { own: 'כן, שלי או של המשפחה', when: 'בחודשים הקרובים' }, opener: 'pre', angle: '6', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'delivered', msg1_at: t(60 * 4), opens: 0, read_depth: 0, read_seconds: 0, visits: 0, wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
+      { id: 'm9', funnel: 'sellers', token: 'T9', name: 'דוגמה שקטה', phone: '050-0000009', created_at: t(60 * 24 * 4), status: 'חדש', answers: { own: 'כן, שלי או של המשפחה', when: 'עוד אין תוכנית, רק בבדיקה' }, opener: 'on', angle: '5', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'delivered', msg1_at: t(60 * 24 * 4), msg2_state: 'delivered', msg2_at: t(60 * 24 * 3), opens: 0, read_depth: 0, read_seconds: 0, visits: 0, wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
+      { id: 'm10', funnel: 'sellers', token: 'T10', name: 'דוגמה עיר אחרת', phone: '050-0000010', created_at: t(60 * 6), status: 'חדש', answers: { own: 'לא, הדירה שלי בעיר אחרת', when: 'בחודשים הקרובים' }, opener: 'on', angle: '1', fmt: 'g', fit: 'other_city', guide_sent: 1, msg1_state: 'email', msg1_at: t(60 * 6), opens: 0, read_depth: 0, read_seconds: 0, visits: 0, wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
+      { id: 'm11', funnel: 'sellers', token: 'T11', name: 'דוגמה קונה', phone: '050-0000011', created_at: t(60 * 7), status: 'חדש', answers: { own: 'לא, אני בחיפוש דירה לקנות', when: 'עוד אין תוכנית, רק בבדיקה' }, opener: 'pre', angle: '6', fmt: 'v', fit: 'buyer', guide_sent: 1, msg1_state: 'read', msg1_at: t(60 * 7), opens: 1, read_depth: 20, read_seconds: 40, visits: 1, first_open_at: t(60 * 6), last_open_at: t(60 * 6), wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
+      { id: 'm12', funnel: 'sellers', token: 'T12', name: 'דוגמה כבר קיבלה', phone: '050-0000012', created_at: t(60 * 30), status: 'חדש', answers: { own: 'כן, שלי או של המשפחה', when: 'בתוך שנה' }, opener: 'pre', angle: '1', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg1_at: t(60 * 30), opens: 1, read_depth: 15, read_seconds: 20, visits: 1, first_open_at: t(60 * 29), last_open_at: t(60 * 29), last_followup: 'm:skim', last_followup_at: t(60 * 3), wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
+      { id: 'm13', funnel: 'sellers', token: 'T13', name: 'דוגמה בלעדיות', phone: '050-0000013', created_at: t(60 * 24 * 6), status: 'חתם בלעדיות', exclusive_at: t(60 * 24), answers: { own: 'כן, שלי או של המשפחה', when: 'הדירה כבר מפורסמת' }, opener: 'on', angle: '5', fmt: 'v', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg2_state: 'read', opens: 4, page_opens: 2, read_depth: 100, read_seconds: 840, visits: 4, first_open_at: t(60 * 24 * 6), last_open_at: t(60 * 24 * 2), wa_clicks: 3, tel_clicks: 2, cta_clicks: 1, last_click_at: t(60 * 24 * 2) },
+      { id: 'm14', funnel: 'sellers', token: 'T14', name: 'דוגמה חדשה', phone: '050-0000014', created_at: t(30), status: 'חדש', answers: { own: 'כן, שלי או של המשפחה', when: 'הדירה כבר מפורסמת' }, opener: 'on', angle: '5', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'delivered', msg1_at: t(29), opens: 0, read_depth: 0, read_seconds: 0, visits: 0, wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 }
     ],
     events: [
       { kind: 'created', detail: 'טופס במטא', at: t(60 * 26) }, { kind: 'msg', detail: '{"k":"הודעה 1","state":"read"}', at: t(60 * 26) },
@@ -333,7 +591,7 @@ var MOCKDATA = (function(){
       { kind: 'click', detail: '{"kind":"wa","page":"madrich"}', at: t(60 * 24) }, { kind: 'click', detail: '{"kind":"cta","page":"me"}', at: t(60 * 5) },
       { kind: 'status', detail: 'נקבעה פגישה', at: t(60 * 4) }
     ],
-    stats: { ok: true, days: 30, ads: [{ ad: '1', ad_id: 'x1', name: 'מודעה 1', spend: 1810, impressions: 41000, clicks: 620, leads: 2 }, { ad: '2', ad_id: 'x2', name: 'מודעה 2', spend: 1480, impressions: 36000, clicks: 510, leads: 2 }, { ad: '3', ad_id: 'x3', name: 'מודעה 3', spend: 1210, impressions: 30000, clicks: 400, leads: 2 }], total: { spend: 4500, impressions: 107000, clicks: 1530, leads: 6 } }
+    stats: { ok: true, days: 30, ads: [{ ad: '1', ad_id: 'x1', name: 'מודעה 1', spend: 1810, impressions: 41000, clicks: 620, leads: 5 }, { ad: '2', ad_id: 'x2', name: 'מודעה 2', spend: 1480, impressions: 36000, clicks: 510, leads: 5 }, { ad: '3', ad_id: 'x3', name: 'מודעה 3', spend: 1210, impressions: 30000, clicks: 400, leads: 2 }], total: { spend: 4500, impressions: 107000, clicks: 1530, leads: 12 } }
   };
 })();
 function mockApi(path, opt){
@@ -343,10 +601,62 @@ function mockApi(path, opt){
   else if (path.indexOf('/sellers/stats') === 0) j = D.stats;
   else if (path.indexOf('/sellers/update') === 0) {
     var b = JSON.parse((opt || {}).body || '{}'), l = D.leads.find(function(x){ return x.id === b.id; });
+    if (l && b.manual_msg) { l.last_followup = 'm:' + b.manual_msg.state; l.last_followup_at = new Date().toISOString(); }
+    if (l && b.reminder_at !== undefined) l.reminder_at = b.reminder_at;
     if (l) { if (b.status) { l.status = b.status; if (b.status === 'חתם בלעדיות' && !l.exclusive_at) l.exclusive_at = new Date().toISOString(); if (b.status === 'נמכר' && !l.sold_at) l.sold_at = new Date().toISOString(); } if (b.note) l.notes = (l.notes ? l.notes + '\n' : '') + b.note; }
     j = { ok: !!l };
   } else j = { ok: false };
   return new Promise(function(r){ setTimeout(function(){ r(JSON.parse(JSON.stringify(j))); }, 120); });
+}
+
+/* הודעות מוצעות: שורה ברשימה, טיפ, פס "עכשיו כדאי", ובלוק בכרטיס */
+function sgRow(l){
+  var g = suggest(l); if (!g) return '';
+  if (g.call) return '<div class="sgr"><a class="callnow" href="tel:' + esc(l.phone || '') + '">' + IC.tel + 'להתקשר עכשיו</a></div>';
+  if (g.alert) return '<div class="sgr"><span class="a">' + esc(g.label) + '</span></div>';
+  if (g.wait) return '';
+  if (g.sent) return '<div class="sgr"><span class="d">נשלחה הודעה ידנית' + (g.sentAgo ? ' לפני ' + esc(g.sentAgo) : '') + '</span></div>';
+  return '<div class="sgr"><span class="p">הודעה מוצעת: ' + esc(g.label) + '</span></div>';
+}
+function tipHtml(){ return LEADS.length ? '<div class="tip"><b>טיפ</b><span>' + esc(sgTip(LEADS)) + '</span></div>' : ''; }
+function nowHtml(){
+  var arr = LEADS.map(function(l){ return { l: l, g: suggest(l) }; }).filter(function(x){ return x.g && (x.g.key === 'live' || x.g.key === 'clicked'); });
+  if (!arr.length) return '';
+  arr.sort(function(a, b){ return (a.g.key === 'live' ? 0 : 1) - (b.g.key === 'live' ? 0 : 1); });
+  return '<div class="nowbar"><b>עכשיו כדאי</b>' + arr.map(function(x){
+    var l = x.l;
+    return '<div class="nowi" data-id="' + esc(l.id) + '" role="button" tabindex="0"><div class="nm2"><b>' + esc(l.name || 'בלי שם') + '</b><small>' + esc(x.g.why) + '</small></div>' +
+      (x.g.call ? '<a class="callnow" href="tel:' + esc(l.phone || '') + '">' + IC.tel + 'להתקשר עכשיו</a>' : '<span class="al">' + esc(x.g.alert) + '</span>') + '</div>';
+  }).join('') + '</div>';
+}
+function renderNow(){ var n = $('#now'); if (n) n.innerHTML = tipHtml() + nowHtml(); }
+function sugHtml(l){
+  var g = suggest(l), o = sgOpener(l), h = '';
+  if (g) {
+    h += '<h3>הודעה מוצעת</h3><div class="sug">';
+    if (g.call) h += '<a class="callnow big" href="tel:' + esc(l.phone || '') + '">' + IC.tel + 'להתקשר עכשיו</a><div class="sgop">פתיח לשיחה: ' + esc(o.text) + '</div>';
+    h += '<div class="sghead"><span class="sglab' + (g.call ? ' live' : g.alert ? ' al' : '') + '">' + esc(g.label) + '</span><span class="sgwhy">' + esc(g.why) + '</span></div>';
+    if (g.alert) h += '<div class="sgalert">' + esc(g.alert) + '</div>';
+    if (g.sent) h += '<div class="sgsent">נשלחה הודעה ידנית' + (g.sentAgo ? ' לפני ' + esc(g.sentAgo) : '') + '. לא מציעים אותה שוב.</div>';
+    else if (g.text) {
+      if (g.collide) h += '<div class="sgcol">' + esc(g.collide) + '</div>';
+      h += '<div class="sgtext">' + esc(g.text) + '</div><div class="sgbtn"><button type="button" data-sg="copy">להעתיק</button><a data-sg="wa" href="' + esc(sgWa(l.phone, g.text)) + '" target="_blank" rel="noopener">לפתוח בוואטסאפ</a></div><div class="msg" id="sgMsg" role="status"></div>';
+    }
+    h += '</div>';
+  }
+  h += '<h3>פתיח לשיחה</h3><div class="opn"><p>' + esc(o.text) + '</p><ul>' + o.questions.map(function(q){ return '<li>' + esc(q) + '</li>'; }).join('') + '</ul><p class="rule">' + esc(o.rule) + '</p></div>';
+  return h;
+}
+function logManual(l, g){
+  var m = $('#sgMsg');
+  l.last_followup = 'm:' + g.key; l.last_followup_at = new Date().toISOString();   // מיד במסך; השרת מאשר בטעינה הבאה
+  api('/sellers/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: l.id, manual_msg: { state: g.key, text: g.text } }) })
+    .then(function(j){ if (!j || !j.ok) throw new Error('x'); return load(); })
+    .catch(function(){ if (m) { m.className = 'msg err'; m.textContent = 'ההודעה מוכנה, אבל לא נרשם שנשלחה. אפשר לכתוב הערה בכרטיס.'; } });
+}
+function fxFor(st, l){   // תצוגה מקדימה: מה יקרה כשישמרו את הסטטוס הזה
+  var a = SG.actions[st]; if (!a || st === l.status) return '';
+  return 'כשתשמרו: ' + sgActionSay(st);
 }
 
 function load(){
@@ -392,11 +702,11 @@ function topHtml(){
     '</div>' +
     (live ? '<p class="note livenote"><span class="live"><i></i>' + (live === 1 ? 'ליד אחד קורא את המדריך עכשיו' : live + ' לידים קוראים את המדריך עכשיו') + '</span></p>' : '');
 }
-function renderTop(){ var t = $('#top'); if (t) t.innerHTML = topHtml(); }
+function renderTop(){ var t = $('#top'); if (t) t.innerHTML = topHtml(); renderNow(); }
 function render(){
   if (TAB === 'perf') return renderPerf();
   var nofit = LEADS.filter(function(l){ return !fitOk(l); }).length;
-  $('#main').innerHTML = '<div id="top">' + topHtml() + '</div>' +
+  $('#main').innerHTML = '<div id="top">' + topHtml() + '</div><div id="now">' + tipHtml() + nowHtml() + '</div>' +
     '<div class="bar">' +
       '<input id="fq" type="search" placeholder="חיפוש לפי שם או טלפון" aria-label="חיפוש" value="' + esc(F.q) + '">' +
       '<select id="fst" aria-label="סטטוס"><option value="">כל הסטטוסים</option>' + STATUSES.map(function(s){ return '<option' + (s === F.st ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>' +
@@ -427,7 +737,7 @@ function rowHtml(l){
     '<div class="nm"><b>' + esc(l.name || 'בלי שם') + '</b><small><bdi>' + esc(l.phone || '') + '</bdi> · ' + esc(ago(l.created_at)) + '</small><div class="tags">' + tags + '</div></div>' +
     '<div class="sr"><div class="rd">' + (live ? '<span class="live"><i></i>קורא עכשיו</span>' : '<span class="v ' + v.c + '">' + v.t + '</span>') +
       '<span class="meter" aria-hidden="true"><i style="width:' + Math.min(100, +l.read_depth || 0) + '%"></i></span><span>' + (+l.read_depth || 0) + '% · ' + mins(l.read_seconds) + (+l.visits > 1 ? ' · ' + l.visits + ' ביקורים' : '') + '</span></div>' + clicks(l) + '</div>' +
-    '<div class="src"><small>' + msgLine(l) + '</small></div>' +
+    '<div class="src"><small>' + msgLine(l) + '</small>' + sgRow(l) + '</div>' +
     '<span class="st ' + stCls(l.status) + '">' + esc(l.status || 'חדש') + '</span></div>';
 }
 function renderList(){
@@ -446,7 +756,8 @@ function openCard(l){
     '<p class="note" style="margin:2px 0 0"><bdi>' + esc(l.phone || '') + '</bdi>' + (l.email ? ' · <bdi>' + esc(l.email) + '</bdi>' : '') + ' · נכנס ' + esc(when(l.created_at)) + '</p>' +
     (ms ? '<div class="mss">' + ms + '</div>' : '') +
     '<div class="act"><a class="call" href="tel:' + esc(l.phone || '') + '">חיוג</a><a class="wa" href="' + esc(wa) + '" target="_blank" rel="noopener">וואטסאפ</a></div>' +
-    '<div class="do">' + esc(NEXT[l.status] || NEXT['חדש']) + '</div>' +
+    '<div class="smart" id="cNext"><small>מה הכי נכון לעשות עכשיו</small>' + esc(sgNext(l)) + '</div>' +
+    '<div id="cSug">' + sugHtml(l) + '</div>' +
     '<h3>מה ענה בטופס</h3><div class="ans">' +
       '<div class="kv"><small>הדירה בגבעתיים בבעלותך?</small><b>' + esc(lbl(a.own, OWN) || 'לא ענה') + '</b></div>' +
       '<div class="kv"><small>מתי תכננת למכור?</small><b>' + esc(lbl(a.when, WHEN) || 'לא ענה') + '</b></div></div>' +
@@ -461,6 +772,8 @@ function openCard(l){
     '<h3>פניות לרז מהדפים</h3><div id="cClk">' + clickBlock(l) + '</div>' +
     '<h3>עדכון</h3><div class="form">' +
       '<label for="cSt">סטטוס</label><select id="cSt">' + STATUSES.map(function(s){ return '<option' + (s === l.status ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>' +
+      '<div id="cMeetW"' + (l.status === 'נקבעה פגישה' ? '' : ' hidden') + '><label for="cMeet">מתי הפגישה</label><input type="datetime-local" id="cMeet" value="' + esc(String(l.reminder_at || '').slice(0, 16)) + '"></div>' +
+      '<div class="fx" id="cFx"></div>' +
       '<label for="cNote">הערה</label><textarea id="cNote" placeholder="מה היה בשיחה? מה הצעד הבא?"></textarea>' +
       '<button class="save" id="cSave">שמירה</button><div class="msg" id="cMsg" role="status"></div></div>' +
     (l.notes ? '<h3>הערות</h3><p style="white-space:pre-wrap;font-size:14px">' + esc(l.notes) + '</p>' : '') +
@@ -468,6 +781,7 @@ function openCard(l){
   $('#ov').classList.add('on');
   $('#md .x').onclick = closeCard; $('#md .x').focus();
   $('#cSave').onclick = function(){ save(l); };
+  $('#cSt').onchange = function(){ $('#cMeetW').hidden = this.value !== 'נקבעה פגישה'; $('#cFx').textContent = fxFor(this.value, l); };
   api('/sellers/events?id=' + encodeURIComponent(l.id)).then(function(j){ if (OPEN !== l.id) return; $('#cHist').innerHTML = histHtml((j && j.events) || []); }).catch(function(){ if ($('#cHist')) $('#cHist').innerHTML = '<li><small>ההיסטוריה לא נטענה.</small></li>'; });
 }
 function liveBlock(l){
@@ -502,7 +816,8 @@ function evText(e){
     case 'note': return 'הערה: ' + (d || '');
     case 'guide_sent': return 'המדריך נשלח' + (d && !o ? ' · ' + d : '');
     case 'msg': return 'הודעה אוטומטית' + (o ? ': ' + (o.k || o.key || '') + ' ' + (MSG[o.state] || o.state || '') : (d ? ': ' + d : ''));
-    case 'followup': return 'מעקב: ' + (d || '');
+    case 'followup': return /^m:/.test(d || '') ? 'נשלחה הודעה ידנית: ' + (SG.label[String(d).slice(2)] || d) : 'מעקב: ' + (d || '');
+    case 'manual_msg': return 'נשלחה הודעה ידנית' + (o && o.state ? ': ' + (SG.label[o.state] || o.state) : (d ? ': ' + (SG.label[String(d).split(' ')[0]] || d) : ''));
     case 'created': return 'השאיר פרטים בטופס' + (d && !o ? ' · ' + d : '');
     default: return e.kind + (d && !o ? ': ' + d : '');
   }
@@ -511,15 +826,20 @@ function histHtml(ev){
   if (!ev.length) return '<li><small>אין עדיין אירועים.</small></li>';
   return ev.map(function(e){ return '<li>' + esc(evText(e)) + '<small>' + esc(when(e.at)) + '</small></li>'; }).join('');
 }
-function refreshCardLive(l){ if ($('#cLive')) $('#cLive').innerHTML = liveBlock(l); if ($('#cClk')) $('#cClk').innerHTML = clickBlock(l); }
+function refreshCardLive(l){ if ($('#cLive')) $('#cLive').innerHTML = liveBlock(l); if ($('#cClk')) $('#cClk').innerHTML = clickBlock(l); if ($('#cNext')) $('#cNext').innerHTML = '<small>מה הכי נכון לעשות עכשיו</small>' + esc(sgNext(l)); var c = $('#cSug'); if (c && !c.contains(document.activeElement) && !($('#sgMsg') && $('#sgMsg').textContent)) c.innerHTML = sugHtml(l); }
 function closeCard(){ OPEN = null; $('#ov').classList.remove('on'); }
 function save(l){
   var st = $('#cSt').value, note = $('#cNote').value.trim(), msg = $('#cMsg'), b = $('#cSave');
-  if (st === l.status && !note) { msg.className = 'msg err'; msg.textContent = 'לא שונה כלום. אפשר לבחור סטטוס או לכתוב הערה.'; return; }
+  var meet = st === 'נקבעה פגישה' ? $('#cMeet').value : '', meetOld = String(l.reminder_at || '').slice(0, 16);
+  if (st === 'נקבעה פגישה' && !meet) { msg.className = 'msg err'; msg.textContent = 'מתי הפגישה? עם מועד, התזכורת לפני הפגישה מוצעת לבד.'; $('#cMeet').focus(); return; }
+  if (st === l.status && !note && meet === (st === 'נקבעה פגישה' ? meetOld : '')) { msg.className = 'msg err'; msg.textContent = 'לא שונה כלום. אפשר לבחור סטטוס או לכתוב הערה.'; return; }
   b.disabled = true; msg.className = 'msg'; msg.textContent = 'שומר...';
   var body = { id: l.id }; if (st !== l.status) body.status = st; if (note) body.note = note;
+  if (meet && meet !== meetOld) body.reminder_at = meet;
+  var A_ = SG.actions[st]; if (st !== l.status && A_ && A_.remindDays && !l.reminder_at) body.reminder_at = sgPlusDays(A_.remindDays);
+  var said = st !== l.status ? sgActionSay(st) : '';
   api('/sellers/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-    .then(function(j){ if (!j || !j.ok) throw new Error('x'); return load().then(function(){ var n = LEADS.find(function(x){ return x.id === l.id; }); if (n && OPEN === l.id) { openCard(n); var m = $('#cMsg'); if (m) { m.className = 'msg ok'; m.textContent = 'נשמר. רז רואה את העדכון בדשבורד שלו.'; } } }); })
+    .then(function(j){ if (!j || !j.ok) throw new Error('x'); return load().then(function(){ var n = LEADS.find(function(x){ return x.id === l.id; }); if (n && OPEN === l.id) { openCard(n); var m = $('#cMsg'); if (m) { m.className = 'msg ok'; m.textContent = 'נשמר. ' + (said ? said + ' ' : '') + 'רז רואה את העדכון בדשבורד שלו.'; } } }); })
     .catch(function(){ b.disabled = false; msg.className = 'msg err'; msg.textContent = 'לא נשמר. נסו שוב.'; });
 }
 
@@ -559,9 +879,16 @@ function renderPerf(){
   $('#pdays').onchange = function(){ DAYS = +this.value; loadStats().then(renderPerf); };
 }
 
-$('#main').addEventListener('click', function(e){ var r = e.target.closest('.row'); if (r) { var l = LEADS.find(function(x){ return x.id === r.dataset.id; }); if (l) openCard(l); } });
-$('#main').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { var r = e.target.closest('.row'); if (r && e.target === r) { e.preventDefault(); r.click(); } } });
-$('#ov').addEventListener('click', function(e){ if (e.target.id === 'ov') closeCard(); });
+$('#main').addEventListener('click', function(e){ if (e.target.closest('a')) return; var r = e.target.closest('.row,.nowi'); if (r) { var l = LEADS.find(function(x){ return x.id === r.dataset.id; }); if (l) openCard(l); } });
+$('#main').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { var r = e.target.closest('.row,.nowi'); if (r && e.target === r) { e.preventDefault(); r.click(); } } });
+$('#ov').addEventListener('click', function(e){
+  if (e.target.id === 'ov') return closeCard();
+  var b = e.target.closest('[data-sg]'); if (!b || !OPEN) return;
+  var l = LEADS.find(function(x){ return x.id === OPEN; }), g = l && suggest(l); if (!g || !g.text || g.sent) return;
+  if (b.dataset.sg === 'copy') sgCopy(g.text).then(function(){ var m = $('#sgMsg'); if (m) { m.className = 'msg ok'; m.textContent = 'הועתק. נרשם שנשלחה הודעה ידנית.'; } });
+  else { var m = $('#sgMsg'); if (m) { m.className = 'msg ok'; m.textContent = 'נפתח בוואטסאפ. נרשם שנשלחה הודעה ידנית.'; } }
+  logManual(l, g);
+});
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeCard(); });
 $('#tabs').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; TAB = b.dataset.t; [].slice.call($('#tabs').children).forEach(function(x){ x.classList.toggle('on', x === b); }); if (TAB === 'perf') { $('#main').innerHTML = '<div class="empty">טוען...</div>'; loadStats().then(render); } else render(); });
 // 15/12 גל: בכל מסך כל הלשוניות, באותו סדר. 25/12: משפך מוכרים פתוח לכולם חוץ ממיכל (lands). השרת חוסם גם הוא.
