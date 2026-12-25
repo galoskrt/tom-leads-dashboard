@@ -288,7 +288,8 @@ function idxOf(v, list){
 }
 function lbl(v, list){ var i = idxOf(v, list); if (i >= 0 && list[i]) return list[i]; if (v && typeof v === 'object') return v.label || v.t || v.text || ''; return v == null ? '' : String(v); }
 function rp(l){ return idxOf(A(l).when, WHEN); }
-function adNo(l){ return AD_OF[String(l.angle || '')] || ''; }
+function adNo(l){ return String(l.ad_num || '') || AD_OF[String(l.angle || '')] || ''; }
+function real(l){ return !+l.qa; }   // ליד בדיקה (qa) מוצג עם תגית, ולא נספר באף מדד
 function fitOk(l){ return !l.fit || l.fit === 'ok'; }
 function verdict(l){   // אותם ספים בדיוק כמו בדשבורד של רז
   if (!+l.opens && !+l.read_seconds) return { t: 'טרם נפתח', c: 'none' };
@@ -353,7 +354,7 @@ function load(){
     if (!j || !j.ok) throw new Error('x');
     LEADS = (j.leads || []).slice().sort(function(a, b){ return String(b.created_at || '').localeCompare(String(a.created_at || '')); });
     if (j.statuses && j.statuses.length) STATUSES = j.statuses;
-    $('#nLeads').textContent = LEADS.filter(fitOk).length;
+    $('#nLeads').textContent = LEADS.filter(fitOk).filter(real).length;
     if (TAB === 'leads') { var ae = document.activeElement; if (ae && ae.closest && ae.closest('.bar')) { renderList(); renderTop(); } else render(); }
     if (OPEN) { var l = LEADS.find(function(x){ return x.id === OPEN; }); if (l) refreshCardLive(l); }
   }).catch(function(e){
@@ -375,7 +376,7 @@ function filtered(){
   });
 }
 function topHtml(){
-  var L = LEADS.filter(fitOk);
+  var L = LEADS.filter(fitOk).filter(real);
   var opened = L.filter(function(l){ return +l.opens > 0; }).length, serious = L.filter(function(l){ return verdict(l).c === 'good'; }).length;
   var cl = L.filter(anyClick).length, meet = L.filter(function(l){ return MEET_SET.indexOf(l.status) >= 0; }).length;
   var excl = L.filter(function(l){ return l.exclusive_at; }).length, fresh = L.filter(function(l){ return l.status === 'חדש'; }).length;
@@ -421,7 +422,7 @@ function rowHtml(l){
   var tags = (a ? '<span class="tag ad">מודעה ' + a + '</span>' : '') +
     (r >= 0 ? '<span class="tag rp' + (r + 1) + '">' + esc(RP_SHORT[r]) + '</span>' : '') +
     (l.fit === 'other_city' ? '<span class="tag nf">הדירה בעיר אחרת</span>' : l.fit === 'buyer' ? '<span class="tag nf">בחיפוש דירה לקנות</span>' : '') +
-    (l.exclusive_at ? '<span class="tag ms">חתם בלעדיות</span>' : '') + (l.sold_at ? '<span class="tag ms">נמכר</span>' : '');
+    (+l.qa ? '<span class="tag nf">ליד בדיקה</span>' : '') + (l.exclusive_at ? '<span class="tag ms">חתם בלעדיות</span>' : '') + (l.sold_at ? '<span class="tag ms">נמכר</span>' : '');
   return '<div class="row' + (nf ? ' nofit' : '') + '" tabindex="0" role="button" data-id="' + esc(l.id) + '" aria-label="' + esc((l.name || '') + ', ' + (l.status || '')) + '">' +
     '<div class="nm"><b>' + esc(l.name || 'בלי שם') + '</b><small><bdi>' + esc(l.phone || '') + '</bdi> · ' + esc(ago(l.created_at)) + '</small><div class="tags">' + tags + '</div></div>' +
     '<div class="sr"><div class="rd">' + (live ? '<span class="live"><i></i>קורא עכשיו</span>' : '<span class="v ' + v.c + '">' + v.t + '</span>') +
@@ -525,7 +526,7 @@ function save(l){
 /* ביצועים ועלויות: ההוצאה מהמודעות במטא, כל השאר מהלידים עצמם (רק בעלי דירות בגבעתיים) */
 function renderPerf(){
   var cut = Date.now() - DAYS * 864e5;
-  var L = LEADS.filter(fitOk).filter(function(l){ return !l.created_at || Date.parse(l.created_at) >= cut; });
+  var L = LEADS.filter(fitOk).filter(real).filter(function(l){ return !l.created_at || Date.parse(l.created_at) >= cut; });
   function cnt(arr){ return {
     leads: arr.length, opened: arr.filter(function(l){ return +l.opens > 0; }).length, serious: arr.filter(function(l){ return verdict(l).c === 'good'; }).length,
     clicked: arr.filter(anyClick).length, meet: arr.filter(function(l){ return MEET_SET.indexOf(l.status) >= 0 || l.exclusive_at; }).length,
