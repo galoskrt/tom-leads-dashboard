@@ -163,6 +163,24 @@ th{background:#FAFAFB;font-size:13px;color:var(--muted)}
 .tag.sell{background:#fff4e0;color:#8a5200;border-color:#f3d29b}
 .fsell{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
 .fsell.on{background:#c8102e;color:#fff;border-color:#c8102e}
+/* ── 27/12 UX + נגישות (גל: "הכי קריא, הכי נגיש וברור בכל מסך"). רק קריאות, בלי שינוי לוגיקה או נוסח.
+   נמדד: כפתור וואטסאפ ירוק 3.1:1 → 5.0:1, יעדי לחיצה 33-42px → 44px, שדות 15px → 16px (אייפון לא עושה זום). */
+:root{color-scheme:light}
+input,select,textarea{font-size:16px}
+select{color:var(--ink);background-color:#fff}
+.bar input,.bar select,.fsell{min-height:44px}
+.hbtn{min-height:44px;display:inline-flex;align-items:center}
+nav button{min-height:44px}
+nav button.on .n{background:rgba(0,0,0,.22)}
+.md .x{width:44px;height:44px}
+.act a,.act button{min-height:44px}
+.wa,.s2wa{background:#15803d}
+.form select,.form input{min-height:44px}
+.del{min-height:44px;padding:0 4px}
+td select{min-height:44px}
+input[type=date]::-webkit-date-and-time-value,input[type=datetime-local]::-webkit-date-and-time-value{text-align:right;min-height:1.5em}   /* iOS: ערך התאריך מיושר לימין ולא קורס כשהוא ריק */
+:focus-visible{outline:3px solid rgba(194,21,28,.45);outline-offset:2px}
+.form select:focus,.form textarea:focus,.form input:focus,.bar input:focus,.bar select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(194,21,28,.18)}
 </style>
 </head>
 <body>
@@ -398,7 +416,7 @@ function renderLeads(m){
     if (F.q) { var t = (l.name + ' ' + (l.displayName || '') + ' ' + l.phone + ' ' + (l.search || '')).toLowerCase(); if (t.indexOf(F.q.toLowerCase()) < 0) return false; }
     return true;
   });
-  m.innerHTML = seq2Html() + k + '<div class="bar"><input id="fq" placeholder="חיפוש לפי שם, טלפון או מה מחפש" value="' + esc(F.q) + '"><select id="fst">' + opts + '</select><select id="fprop">' + props + '</select><button type="button" id="fsell" class="fsell' + (F.sell ? ' on' : '') + '" aria-pressed="' + F.sell + '">🔑 צריך למכור (' + all.filter(mustSell).length + ')</button></div>'
+  m.innerHTML = seq2Html() + k + '<div class="bar"><input id="fq" aria-label="חיפוש לפי שם, טלפון או מה מחפש" placeholder="חיפוש לפי שם, טלפון או מה מחפש" value="' + esc(F.q) + '"><select id="fst" aria-label="סינון לפי סטטוס">' + opts + '</select><select id="fprop" aria-label="סינון לפי נכס">' + props + '</select><button type="button" id="fsell" class="fsell' + (F.sell ? ' on' : '') + '" aria-pressed="' + F.sell + '">🔑 צריך למכור (' + all.filter(mustSell).length + ')</button></div>'
     + (list.length ? '<div class="list">' + list.map(rowHtml).join('') + '</div>' : '<div class="empty">' + (all.length ? 'אין לידים שמתאימים לסינון.' : 'עוד אין לידים. ברגע שקונה ישאיר פרטים בשאלון, הוא יופיע כאן ותגיע התראה במייל.') + '</div>');
   $('#fq').oninput = function(e){ F.q = e.target.value; var p = e.target.selectionStart; renderLeads(m); var i = $('#fq'); i.focus(); i.setSelectionRange(p, p); };
   $('#fst').onchange = function(e){ F.st = e.target.value; renderLeads(m); };
@@ -415,7 +433,7 @@ function renderProps(m){
   var admin = ME && ME.role === 'admin';
   m.innerHTML = '<p class="note">המלאי שממנו הקונים מקבלים דירות. נכס שנמכר מסמנים "נמכר", והוא יוצא מההתאמות מיד. אם הנכס בקמפיין, לעדכן גם את גל, כדי לעצור את המודעה.</p>'
     + (PROPS.length ? '<table><thead><tr><th>נכס</th><th>חדרים</th><th>מחיר</th><th>מצב</th></tr></thead><tbody>' + PROPS.map(function(p){
-      return '<tr><td><b>' + esc((p.street || '') + ' ' + (p.number || '')) + '</b>, ' + esc(p.city || '') + '</td><td>' + esc(p.rooms || '') + '</td><td>' + (p.price ? nis(p.price) : '') + '</td><td><select data-pk="' + esc(p.key) + '">'
+      return '<tr><td><b>' + esc((p.street || '') + ' ' + (p.number || '')) + '</b>, ' + esc(p.city || '') + '</td><td>' + esc(p.rooms || '') + '</td><td>' + (p.price ? nis(p.price) : '') + '</td><td><select aria-label="סטטוס הנכס" data-pk="' + esc(p.key) + '">'
         + [['for_sale', 'למכירה'], ['sold', 'נמכר'], ['paused', 'מושהה']].map(function(o){ return '<option value="' + o[0] + '"' + (p.status === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></td></tr>';
     }).join('') + '</tbody></table>' : '<div class="empty">המלאי עוד לא נטען.</div>');
   [].slice.call(m.querySelectorAll('select[data-pk]')).forEach(function(s){
