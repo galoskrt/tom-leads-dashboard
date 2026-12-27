@@ -517,7 +517,7 @@ function suggest(l, now) {
   if (r.text && !r.sent) {
     var last = 0, kind = '';
     // "עוד לא פתח" נבנתה בדיוק כהמשך להודעה 1, אז הודעה 1 לא נחשבת לה התנגשות
-    [['msg1_at', 'אוטומטית'], ['msg2_at', 'אוטומטית'], ['last_followup_at', 'ממך']].forEach(function (p) { if (p[0] === 'msg1_at' && r.key === 'notopen') return; var t = l[p[0]] ? Date.parse(l[p[0]]) : 0; if (t > last) { last = t; kind = p[1]; } });
+    [['msg1_at', 'אוטומטית', 'msg1_state'], ['msg2_at', 'אוטומטית', 'msg2_state'], ['last_followup_at', 'ממך']].forEach(function (p) { if (p[0] === 'msg1_at' && r.key === 'notopen') return; if (p[2] && !/^(sent|delivered|read)$/.test(l[p[2]] || '')) return; var t = l[p[0]] ? Date.parse(l[p[0]]) : 0; if (t > now) return; if (t > last) { last = t; kind = p[1]; } });   // 27/12: רק הודעה שבאמת יצאה, ולא מועד מתוזמן בעתיד (באג '-1497 דקות')
     if (last && now - last < SG.COLLIDE_H * 36e5 && r.key !== 'live') {
       var at = last + SG.COLLIDE_H * 36e5, h = sgIlHour(at);
       if (h < 8) at += (9 - h) * 36e5; else if (h >= 22) at += (33 - h) * 36e5;   // לא בלילה: מזיזים לבוקר
