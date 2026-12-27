@@ -278,6 +278,14 @@ function H(x){ return Object.assign({ Authorization: 'Bearer ' + TOK }, x || {})
 // 25/12 (fork A): מנוע האוטומציות ב-tom-funnel כותב לכל ליד את הצעד הבא (next_auto) ומשימה לרז (raz_task) בימים 18/35/52/75/90
 var RAZ_TASK = { s90_t18: 'לשלוח לו עסקאות שנמכרו סביבו (יום 18)', s90_t35: 'לשאול אם הדירה עלתה אצל כמה מתווכים (יום 35)', s90_t52: 'לשלוח עדכון עסקאות חודשי (יום 52)', s90_t75: 'לשאול איפה המכירה נתקעת (יום 75)', s90_t90: 'שיחה יזומה של רז (יום 90)' };
 var S90_HE = { active: 'ברצף 90 היום', stopped: 'רצף 90 נעצר לפי הסטטוס', monthly: 'סיים את רצף 90' };
+function chkBlock(l){
+  var c = chkGet(l); if (!c) return '';
+  var sub = 'display:block;font-size:12.5px;font-weight:400;opacity:.78;margin-top:4px;line-height:1.5';
+  return '<div class="kv"><small>צ\'קליסט במדריך · ' + esc(chkWhen(c.cur.at)) + '</small><b>' + c.n + ' מתוך 8 · ' + esc(CHK.band[c.band]) + '</b>' +
+    (c.ticked.length ? '<span style="' + sub + '">סימן: ' + c.ticked.map(esc).join(' · ') + '</span>' : '') +
+    (c.changed ? '<span style="' + sub + '">בפעם הראשונה ' + c.first.count + ' מתוך 8 (' + esc(chkWhen(c.first.at)) + '), אחר כך שינה ל-' + c.n + '</span>' : '') +
+    (c.n >= 3 ? '<span style="' + sub + '">הפרק שהכי מתאים לו: ' + esc(c.ch) + '. לא להגיד לו שראינו מה סימן.</span>' : '') + '</div>';
+}
 function autoBlock(l){
   var t = l.raz_task && !(l.last_followup_at && l.raz_task_at && l.last_followup_at > l.raz_task_at) ? RAZ_TASK[l.raz_task] : '';
   if (!l.next_auto && !t && !l.s90_state) return '';
@@ -439,6 +447,31 @@ function sgFill(t, l) {
 function sgIlDay(t) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(t)); }
 function sgIlHour(t) { return +new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', hour12: false }).format(new Date(t)); }
 function sgAgo(ms) { var m = Math.round(ms / 60000); if (m < 60) return m + ' דקות'; var h = Math.round(m / 60); return h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : h + ' שעות'; }
+/* 25/12 Gal: הצ'קליסט במדריך (עמוד 19) נשמר בכרטיס. הראשון = המצב אחרי 2 דקות בלי נגיעה, נעול. "עכשיו" = שינוי מאוחר.
+   כלל אדום: לעולם לא אומרים לליד שראינו מה סימן. שואלים על הנושא, לא מצטטים. */
+var CHK = {
+  short: ['המחיר לפי מה שהוא רוצה, לא לפי עסקאות', 'בשוק יותר מ-90 יום', 'כמה מתווכים, לא ברור באיזה מחיר', 'כבר הוריד מחיר', 'אין נסח טאבו ותוכניות', 'לא יודע את המימון של מי שבא לראות', 'לא יודע מה קרה עם מי שכבר ראה', 'אין סיכום כתוב של הביקורים'],
+  ch: [['המחיר', '07'], ['אחרי 90 יום', '18'], ['החשיפה', '12'], ['המחיר', '07'], ['ההכנה', '10'], ['הסינון', '15'], ['המשא ומתן', '17'], ['המשא ומתן', '17']],
+  band: ['אפס עד שניים: הכל בסדר', 'שלושה עד ארבעה: דליפה אחת או שתיים', 'חמישה ומעלה: בדרך להיתקע']
+};
+function chkWhen(t) { return t ? new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(t)) : ''; }
+function chkGet(l) {
+  function p(s) { try { var o = JSON.parse(s || 'null'); return o && o.items && o.items.length === 8 ? o : null; } catch (e) { return null; } }
+  var f = p(l.checklist_first), nw = p(l.checklist_now), cur = nw || f; if (!cur) return null;
+  var n = cur.items.reduce(function (a, v) { return a + (v ? 1 : 0); }, 0), sc = {}, best = null;
+  cur.items.forEach(function (v, i) { if (v) sc[CHK.ch[i][1]] = (sc[CHK.ch[i][1]] || 0) + 1; });
+  CHK.ch.forEach(function (c) { if (sc[c[1]] && (!best || sc[c[1]] > sc[best[1]] || (sc[c[1]] === sc[best[1]] && c[1] < best[1]))) best = c; });
+  if (cur.items[1] && n >= 5) best = CHK.ch[1];   // שלושה חודשים בשוק + 5 ומעלה: מתחילים מ"אחרי 90 יום", כמו במדריך
+  return { first: f, now: nw, cur: cur, n: n, band: n >= 5 ? 2 : n >= 3 ? 1 : 0, ch: best ? best[0] : '',
+    ticked: cur.items.map(function (v, i) { return v ? CHK.short[i] : ''; }).filter(Boolean),
+    changed: !!(f && nw && f.items.join('') !== nw.items.join('')) };
+}
+function chkNext(l, st) {
+  var c = chkGet(l); if (!c || c.n < 3 || st === 'נקבעה פגישה') return '';
+  if (c.n >= 5) return 'סימן ' + c.n + ' מתוך 8 בצ\'קליסט במדריך: הנכס בדרך להיתקע. עדיפות גבוהה, להתקשר היום ולפתוח מנושא "' + c.ch + '". לא להגיד לו שראינו מה סימן, רק לשאול על זה.';
+  if (['ענה', 'פולואפ חם', 'פולואפ קר'].indexOf(st) >= 0) return 'סימן ' + c.n + ' מתוך 8 בצ\'קליסט: דליפה אחת או שתיים. בשיחה הבאה, שאלה אחת על "' + c.ch + '", בלי להגיד שראינו מה סימן.';
+  return '';
+}
 function sgAt(t) { return new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(t)); }
 // כמה שניות קורא בביקור הזה. visit_secs מהשרת אם קיים, אחרת הערכה: הזמן מאז הפתיחה, לא יותר מסך הקריאה
 function sgVisitSecs(l, now) {
@@ -544,6 +577,7 @@ function sgNext(l, now) {
   if (l.last_click_at && now - Date.parse(l.last_click_at) < 864e5 && SG.OPEN.indexOf(st) >= 0) return 'פנה אליך בעצמו מהדפים. לחזור אליו לפני כל ליד אחר, ולבדוק וואטסאפ ושיחות שלא נענו.';
   if (l.fit === 'other_city') return 'הדירה שלו לא בגבעתיים. הודעה אחת עם הצעה לחבר אותו למתווך מהקבוצה, וזהו.';
   if (l.fit === 'buyer') return 'הוא מחפש לקנות, לא למכור. לשאול תקציב וחדרים, ולהעביר למה שיש לנו.';
+  var ck = chkNext(l, st); if (ck) return ck;   // 25/12: הצ'קליסט במדריך
   if (st === 'חדש') {
     if (age < 36e5) return 'ליד טרי מהשעה האחרונה. להתקשר עכשיו, ולפתוח מהשאלה: "' + q + '"';
     return 'עוד לא דיברו איתו. להתקשר היום' + (serious ? ': הוא כבר עמוק במדריך, השיחה תהיה חמה.' : (ripe ? '. ' + ripe + '.' : '.'));
@@ -585,7 +619,7 @@ var MOCKDATA = (function(){
       { id: 'm3', funnel: 'sellers', token: 'T3', name: 'דוגמה רצינית', phone: '050-0000003', created_at: t(60 * 26), status: 'ענה', answers: { own: 'כן, שלי או של המשפחה', when: 'הדירה כבר מפורסמת' }, opener: 'on', angle: '5', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg1_at: t(60 * 26), msg2_state: 'delivered', msg2_at: t(60 * 22), opens: 3, page_opens: 2, read_depth: 92, read_seconds: 610, visits: 3, first_open_at: t(60 * 25), last_open_at: t(60 * 5), wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
       { id: 'm4', funnel: 'sellers', token: 'T4', name: 'דוגמה לא ענתה', phone: '050-0000004', created_at: t(60 * 30), status: 'אין מענה 1', answers: { own: 'כן, שלי או של המשפחה', when: 'בתוך שנה' }, opener: 'pre', angle: '1', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'delivered', msg1_at: t(60 * 30), opens: 0, read_depth: 0, read_seconds: 0, visits: 0, wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
       { id: 'm5', funnel: 'sellers', token: 'T5', name: 'דוגמה פגישה', phone: '050-0000005', created_at: t(60 * 24 * 4), status: 'נקבעה פגישה', reminder_at: new Date(now + 864e5 + 2 * 36e5).toISOString().slice(0, 16), answers: { own: 'כן, שלי או של המשפחה', when: 'בחודשים הקרובים' }, opener: 'pre', angle: '6', fmt: 'v', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg2_state: 'read', msg1_at: t(60 * 24 * 4), msg2_at: t(60 * 24 * 3), opens: 2, read_depth: 80, read_seconds: 400, visits: 2, first_open_at: t(60 * 24 * 4), last_open_at: t(60 * 24 * 2), wa_clicks: 1, tel_clicks: 0, cta_clicks: 1, last_click_at: t(60 * 24 * 2) },
-      { id: 'm6', funnel: 'sellers', token: 'T6', name: 'דוגמה חזרה', phone: '050-0000006', created_at: t(60 * 24 * 4), status: 'פולואפ קר', reminder_at: '2027-03-20', s90_state: 'active', next_auto: 'רצף 90, יום 25: אותה דירה, שני מחירים', next_auto_at: new Date(now + 3 * 864e5).toISOString(), raz_task: 's90_t18', raz_task_at: new Date(now - 36e5).toISOString(), answers: { own: 'כן, שלי או של המשפחה', when: 'עוד אין תוכנית, רק בבדיקה' }, opener: 'pre', angle: '6', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg1_at: t(60 * 24 * 4), msg2_state: 'read', msg2_at: t(60 * 24 * 3), opens: 2, read_depth: 30, read_seconds: 90, visits: 1, first_open_at: t(60 * 24 * 4), last_open_at: t(40), wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
+      { id: 'm6', funnel: 'sellers', token: 'T6', name: 'דוגמה חזרה', phone: '050-0000006', created_at: t(60 * 24 * 4), status: 'פולואפ קר', reminder_at: '2027-03-20', s90_state: 'active', next_auto: 'רצף 90, יום 25: אותה דירה, שני מחירים', next_auto_at: new Date(now + 3 * 864e5).toISOString(), checklist_first: JSON.stringify({ items: [1,1,0,1,0,0,1,0], count: 4, at: new Date(Date.now() - 864e5 * 2).toISOString() }), checklist_now: JSON.stringify({ items: [1,1,1,1,0,0,1,1], count: 6, at: new Date(Date.now() - 36e5 * 5).toISOString() }), raz_task: 's90_t18', raz_task_at: new Date(now - 36e5).toISOString(), answers: { own: 'כן, שלי או של המשפחה', when: 'עוד אין תוכנית, רק בבדיקה' }, opener: 'pre', angle: '6', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg1_at: t(60 * 24 * 4), msg2_state: 'read', msg2_at: t(60 * 24 * 3), opens: 2, read_depth: 30, read_seconds: 90, visits: 1, first_open_at: t(60 * 24 * 4), last_open_at: t(40), wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
       { id: 'm7', funnel: 'sellers', token: 'T7', name: 'דוגמה רפרפה', phone: '050-0000007', created_at: t(60 * 28), status: 'חדש', answers: { own: 'כן, שלי או של המשפחה', when: 'בתוך שנה' }, opener: 'pre', angle: '1', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'read', msg1_at: t(60 * 28), msg2_state: 'sent', msg2_at: t(60 * 2), opens: 1, read_depth: 9, read_seconds: 14, visits: 1, first_open_at: t(60 * 27), last_open_at: t(60 * 27), wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
       { id: 'm8', funnel: 'sellers', token: 'T8', name: 'דוגמה לא פתחה', phone: '050-0000008', created_at: t(60 * 4), status: 'חדש', answers: { own: 'כן, שלי או של המשפחה', when: 'בחודשים הקרובים' }, opener: 'pre', angle: '6', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'delivered', msg1_at: t(60 * 4), opens: 0, read_depth: 0, read_seconds: 0, visits: 0, wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
       { id: 'm9', funnel: 'sellers', token: 'T9', name: 'דוגמה שקטה', phone: '050-0000009', created_at: t(60 * 24 * 4), status: 'חדש', answers: { own: 'כן, שלי או של המשפחה', when: 'עוד אין תוכנית, רק בבדיקה' }, opener: 'on', angle: '5', fmt: 'g', fit: 'ok', guide_sent: 1, msg1_state: 'delivered', msg1_at: t(60 * 24 * 4), msg2_state: 'delivered', msg2_at: t(60 * 24 * 3), opens: 0, read_depth: 0, read_seconds: 0, visits: 0, wa_clicks: 0, tel_clicks: 0, cta_clicks: 0 },
@@ -778,7 +812,7 @@ function openCard(l){
     '<h3>ההודעות האוטומטיות</h3><div class="grid2">' +
       '<div class="kv"><small>הודעה 1: המדריך, בוואטסאפ ובמייל</small><b>' + esc(l.msg1_state ? (MSG[l.msg1_state] || l.msg1_state) : (+l.guide_sent ? 'נשלח' : 'טרם נשלח')) + (l.msg1_at || l.guide_sent_at ? ' · ' + esc(when(l.msg1_at || l.guide_sent_at)) : '') + '</b></div>' +
       '<div class="kv"><small>הודעה 2: להכיר את רז, למחרת</small><b>' + esc(l.msg2_state ? (MSG[l.msg2_state] || l.msg2_state) : 'עוד לא') + (l.msg2_at ? ' · ' + esc(when(l.msg2_at)) : '') + '</b></div></div>' +
-      autoBlock(l) +
+      autoBlock(l) + chkBlock(l) +
     '<h3>המדריך</h3><div id="cLive">' + liveBlock(l) + '</div>' +
     '<h3>פניות לרז מהדפים</h3><div id="cClk">' + clickBlock(l) + '</div>' +
     '<h3>עדכון</h3><div class="form">' +
