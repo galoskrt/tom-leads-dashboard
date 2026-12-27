@@ -557,18 +557,18 @@ function sgCopy(text) {
    say = מה רואים אחרי השמירה (רק מה שבאמת קורה). todo = מה שהסוויפ בשרת (tom-funnel) קורא מהסטטוס, עוד לא מחווט.
    remindDays = הדשבורד קובע לבד תזכורת לרז (reminder_at). needsTime = לבקש מועד פגישה. */
 SG.actions = {
-  'ענה': { say: 'נרשם שדיברתם. התזכורות האוטומטיות ללידים שעוד לא דיברו עם רז לא יוצאות אליו, וההודעה הבאה מותאמת לשלב שלו.', todo: 'stop d2/d6/d14 reminders' },
-  'נקבעה פגישה': { needsTime: true, say: 'הפגישה נרשמה. ההודעות האוטומטיות לא יוצאות אליו, ויום לפני הפגישה תופיע כאן הודעת תזכורת מוכנה.', todo: 'stop all · meeting-confirm service template (no link) · Raz reminder 1h before reminder_at with lead brief' },
-  'אין מענה 1': { say: 'במקום עוד שיחה, הודעה קצרה מוכנה בכרטיס. ניסיון חוזר: {retry}.', todo: 'Raz retry task at a different hour' },
-  'אין מענה 2': { say: 'במקום עוד שיחה, הודעה קצרה מוכנה בכרטיס. ניסיון חוזר: {retry}.', todo: 'Raz retry task at a different hour' },
-  'אין מענה 3': { say: 'ניסיון אחרון בטלפון. ההודעה הקצרה בכרטיס עושה את העבודה טוב יותר משיחה רביעית.', todo: 'Raz retry task at a different hour' },
-  'פולואפ חם': { say: 'נשאר אצל רז לשיחה קבועה. התזכורות האוטומטיות לא יוצאות אליו.', todo: 'stop d2/d6/d14 reminders' },
-  'פולואפ קר': { remindDays: 90, say: 'עובר לשמירת קשר בלי לחץ, ונקבעה לרז תזכורת לשיחה יזומה בעוד 3 חודשים.', todo: 'weekly nurture (cat 6) on · stop d2/d6/d14' },
-  'פגישה לא התקיימה': { say: 'לתאם מועד חדש. ההודעות האוטומטיות עדיין לא יוצאות אליו.', todo: 'keep all stopped' },
+  'ענה': { say: 'נרשם שדיברתם. התזכורות של יום 2, 6 ו־14 נעצרות. מחר בערב יוצאת לו הודעת תודה על השיחה, וההודעות מרז ממשיכות בוואטסאפ ובמייל עד שיבקש להפסיק.', todo: 'stop d2/d6/d14 reminders' },
+  'נקבעה פגישה': { needsTime: true, say: 'הפגישה נרשמה. הליד מקבל אישור בוואטסאפ ובמייל, ואתה מקבל תזכורת שעה לפני עם כל מה שהוא סיפר. שאר ההודעות ממתינות עד אחרי הפגישה.', todo: 'stop all · meeting-confirm service template (no link) · Raz reminder 1h before reminder_at with lead brief' },
+  'אין מענה 1': { say: 'במקום עוד שיחה, הודעה קצרה מוכנה בכרטיס. ניסיון חוזר: {retry}. ההודעות מרז ממשיכות אליו בוואטסאפ ובמייל.', todo: 'Raz retry task at a different hour' },
+  'אין מענה 2': { say: 'במקום עוד שיחה, הודעה קצרה מוכנה בכרטיס. ניסיון חוזר: {retry}. ההודעות מרז ממשיכות אליו בוואטסאפ ובמייל.', todo: 'Raz retry task at a different hour' },
+  'אין מענה 3': { say: 'ניסיון אחרון בטלפון. ההודעה הקצרה בכרטיס עושה את העבודה טוב יותר משיחה רביעית. ההודעות מרז ממשיכות אליו עד שיבקש להפסיק.', todo: 'Raz retry task at a different hour' },
+  'פולואפ חם': { say: 'נשאר אצל רז לשיחה קבועה. התזכורות של יום 2, 6 ו־14 נעצרות, וההודעות מרז ממשיכות.', todo: 'stop d2/d6/d14 reminders' },
+  'פולואפ קר': { remindDays: 90, say: 'שמירת קשר בלי לחץ: ההודעות מרז ממשיכות בוואטסאפ ובמייל, ונקבעה לרז תזכורת לשיחה יזומה בעוד 3 חודשים.', todo: 'weekly nurture (cat 6) on · stop d2/d6/d14' },
+  'פגישה לא התקיימה': { say: 'לתאם מועד חדש. בינתיים ההודעות מרז ממשיכות אליו.', todo: 'keep all stopped' },
   'פגישה התקיימה': { say: 'השלב הבא: הצעת בלעדיות, כל עוד הפגישה טרייה.', todo: 'keep all stopped' },
   'חתם בלעדיות': { say: 'בלעדיות. נספרת בדוח לתום, וההודעות האוטומטיות לא יוצאות אליו.', todo: 'count in Tom report · stop all' },
   'נמכר': { say: 'נמכר. נספר בדוח לתום. את דמי התיווך רושמים בכרטיס של רז.', todo: 'sold list for week 2 · stop all' },
-  'לא רלוונטי': { say: 'יוצא מכל ההודעות.', todo: 'exit all messaging (remarketing only if a Givatayim owner)' },
+  'לא רלוונטי': { say: 'יוצא מכל ההודעות, בוואטסאפ ובמייל. לסמן רק כשביקש להפסיק או כשבאמת לא רלוונטי.', todo: 'exit all messaging (remarketing only if a Givatayim owner)' },
   'מספר לא תקין': { say: 'יוצא מהוואטסאפ. אם יש מייל, ממשיכים רק במייל.', todo: 'exit WhatsApp, email only' }
 };
 function sgRetry(now) { var h = sgIlHour(now || Date.now()); return h < 13 ? 'היום אחרי 18:00' : 'מחר בבוקר, לפני 10:00'; }
