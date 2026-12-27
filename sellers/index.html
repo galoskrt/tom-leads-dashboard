@@ -485,7 +485,14 @@ function chkNext(l, st) {
   if (['ענה', 'פולואפ חם', 'פולואפ קר'].indexOf(st) >= 0) return 'סימן ' + c.n + ' מתוך 8 בצ\'קליסט: דליפה אחת או שתיים. בשיחה הבאה, שאלה אחת על "' + c.ch + '", בלי להגיד שראינו מה סימן.';
   return '';
 }
-function sgAt(t) { return new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(t)); }
+function sgDayN(t) { var d = sgIlDay(t).split('-'); return Date.UTC(+d[0], +d[1] - 1, +d[2]) / 864e5; }
+function sgParts(t) { var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(t)).forEach(function (x) { p[x.type] = x.value; }); return p; }
+var SG_WD = { Sun: 'ראשון', Mon: 'שני', Tue: 'שלישי', Wed: 'רביעי', Thu: 'חמישי', Fri: 'שישי', Sat: 'שבת' };
+/* 27/12 Gal: בלי דקות. יום, תאריך ושעה, וכמה ימים עברו */
+function sgAt(t) { var p = sgParts(t); return (p.weekday === 'Sat' ? 'שבת' : 'יום ' + SG_WD[p.weekday]) + ' ' + p.day + '.' + p.month + ' בשעה ' + p.hour + ':' + p.minute; }
+function sgSince(t, now) { var p = sgParts(t), dd = sgDayN(now) - sgDayN(t), hm = p.hour + ':' + p.minute;
+  if (dd <= 0) return 'היום ב־' + hm; if (dd === 1) return 'אתמול ב־' + hm;
+  return (p.weekday === 'Sat' ? 'בשבת ' : 'ביום ' + SG_WD[p.weekday] + ' ') + p.day + '.' + p.month + ' ב־' + hm + ' (לפני ' + dd + ' ימים)'; }
 // כמה שניות קורא בביקור הזה. visit_secs מהשרת אם קיים, אחרת הערכה: הזמן מאז הפתיחה, לא יותר מסך הקריאה
 function sgVisitSecs(l, now) {
   if (l.visit_secs != null && l.visit_secs !== '') return +l.visit_secs;
@@ -526,7 +533,7 @@ function suggest(l, now) {
   r.label = SG.label[r.key]; if (!r.why) r.why = SG.why[r.key];
   if (r.text) r.text = sgFill(r.text, l);
   // כבר נשלחה ידנית הודעה מהמצב הזה → לא מציעים אותה שוב
-  if (r.text && l.last_followup === 'm:' + r.key) { r.sent = true; r.sentAgo = l.last_followup_at ? sgAgo(now - Date.parse(l.last_followup_at)) : ''; }
+  if (r.text && l.last_followup === 'm:' + r.key) { r.sent = true; r.sentAgo = l.last_followup_at ? sgSince(Date.parse(l.last_followup_at), now) : ''; }
   // התנגשות עם הודעה שכבר יצאה (אוטומטית או ידנית) בפחות מ־20 שעות
   if (r.text && !r.sent) {
     var last = 0, kind = '';
@@ -535,7 +542,7 @@ function suggest(l, now) {
     if (last && now - last < SG.COLLIDE_H * 36e5 && r.key !== 'live') {
       var at = last + SG.COLLIDE_H * 36e5, h = sgIlHour(at);
       if (h < 8) at += (9 - h) * 36e5; else if (h >= 22) at += (33 - h) * 36e5;   // לא בלילה: מזיזים לבוקר
-      r.collide = 'יצאה לו הודעה ' + kind + ' לפני ' + sgAgo(now - last) + '. עדיף לשלוח אחרי ' + sgAt(at) + '.';
+      r.collide = 'יצאה לו הודעה ' + kind + ' ' + sgSince(last, now) + '. עדיף לשלוח אחרי ' + sgAt(at) + '.';
     }
   }
   return r;
@@ -673,7 +680,7 @@ function sgRow(l){
   if (g.call) return '<div class="sgr"><a class="callnow" href="tel:' + esc(l.phone || '') + '">' + IC.tel + 'להתקשר עכשיו</a></div>';
   if (g.alert) return '<div class="sgr"><span class="a">' + esc(g.label) + '</span></div>';
   if (g.wait) return '';
-  if (g.sent) return '<div class="sgr"><span class="d">נשלחה הודעה ידנית' + (g.sentAgo ? ' לפני ' + esc(g.sentAgo) : '') + '</span></div>';
+  if (g.sent) return '<div class="sgr"><span class="d">נשלחה הודעה ידנית' + (g.sentAgo ? ' ' + esc(g.sentAgo) : '') + '</span></div>';
   return '<div class="sgr"><span class="p">הודעה מוצעת: ' + esc(g.label) + '</span></div>';
 }
 function tipHtml(){ return LEADS.length ? '<div class="tip"><b>טיפ</b><span>' + esc(sgTip(LEADS)) + '</span></div>' : ''; }
@@ -695,7 +702,7 @@ function sugHtml(l){
     if (g.call) h += '<a class="callnow big" href="tel:' + esc(l.phone || '') + '">' + IC.tel + 'להתקשר עכשיו</a><div class="sgop">פתיח לשיחה: ' + esc(o.text) + '</div>';
     h += '<div class="sghead"><span class="sglab' + (g.call ? ' live' : g.alert ? ' al' : '') + '">' + esc(g.label) + '</span><span class="sgwhy">' + esc(g.why) + '</span></div>';
     if (g.alert) h += '<div class="sgalert">' + esc(g.alert) + '</div>';
-    if (g.sent) h += '<div class="sgsent">נשלחה הודעה ידנית' + (g.sentAgo ? ' לפני ' + esc(g.sentAgo) : '') + '. לא מציעים אותה שוב.</div>';
+    if (g.sent) h += '<div class="sgsent">נשלחה הודעה ידנית' + (g.sentAgo ? ' ' + esc(g.sentAgo) : '') + '. לא מציעים אותה שוב.</div>';
     else if (g.text) {
       if (g.collide) h += '<div class="sgcol">' + esc(g.collide) + '</div>';
       h += '<div class="sgtext">' + esc(g.text) + '</div><div class="sgbtn"><button type="button" data-sg="copy">להעתיק</button><a data-sg="wa" href="' + esc(sgWa(l.phone, g.text)) + '" target="_blank" rel="noopener">לפתוח בוואטסאפ</a></div><div class="msg" id="sgMsg" role="status"></div>';
