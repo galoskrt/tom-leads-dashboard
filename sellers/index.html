@@ -240,6 +240,24 @@ h2.sec{font-size:17px;font-weight:900;margin:18px 0 8px}
 .sgop{font-size:13.5px;color:var(--muted);margin:-4px 0 10px}
 .fx{background:#e8f5ee;color:var(--green);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px;line-height:1.5}
 .fx:empty{display:none}
+/* ── 27/12 UX + נגישות (גל: "הכי קריא, הכי נגיש וברור בכל מסך"). רק קריאות, בלי שינוי לוגיקה או נוסח.
+   נמדד: כפתורי וואטסאפ/חיוג ירוקים 3.1:1 → 5.0:1, יעדי לחיצה 36-42px → 44px, שדות 15px → 16px (אייפון לא עושה זום). */
+:root{color-scheme:light}
+input,select,textarea{font-size:16px}
+select{color:var(--ink);background-color:#fff}
+.bar input,.bar select,.chk{min-height:44px}
+.chk input{width:20px;height:20px}
+.hbtn{min-height:44px;display:inline-flex;align-items:center}
+nav button{min-height:44px}
+nav button.on .n{background:rgba(0,0,0,.22)}
+.md .x{width:44px;height:44px}
+.act a,.act button{min-height:44px}
+.wa,.callnow,.s2wa{background:#15803d}
+.callnow{min-height:44px}
+.form select,.form input{min-height:44px}
+.fsell{min-height:44px}
+:focus-visible{outline:3px solid rgba(194,21,28,.45);outline-offset:2px}
+.form select:focus,.form textarea:focus,.form input:focus,.bar input:focus,.bar select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(194,21,28,.18)}
 </style>
 </head>
 <body>
