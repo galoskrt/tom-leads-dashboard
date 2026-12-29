@@ -688,7 +688,7 @@ function mockApi(path, opt){
   else if (path.indexOf('/sellers/update') === 0) {
     var b = JSON.parse((opt || {}).body || '{}'), l = D.leads.find(function(x){ return x.id === b.id; });
     if (l && b.manual_msg) { l.last_followup = 'm:' + b.manual_msg.state; l.last_followup_at = new Date().toISOString(); }
-    if (l && b.reminder_at !== undefined) l.reminder_at = b.reminder_at; if (l && b.cont_pref !== undefined) { l.cont_pref = b.cont_pref || null; l.cont_at = b.cont_pref ? (b.cont_at || l.cont_at || sgPlusDays(0)) : null; } else if (l && b.cont_at) l.cont_at = b.cont_at;
+    if (l && b.reminder_at !== undefined) l.reminder_at = b.reminder_at; if (l && b.cont_pref !== undefined) { l.cont_pref = b.cont_pref || null; l.cont_at = b.cont_pref ? (b.cont_at || l.cont_at || sgPlusDays(0)) : null; } else if (l && b.cont_at) l.cont_at = b.cont_at; if (l && b.prop_meet_at !== undefined) l.prop_meet_at = b.prop_meet_at || null;
     if (l) { if (b.status) { l.status = b.status; if (b.status === 'חתם בלעדיות' && !l.exclusive_at) l.exclusive_at = new Date().toISOString(); if (b.status === 'נמכר' && !l.sold_at) l.sold_at = new Date().toISOString(); } if (b.note) l.notes = (l.notes ? l.notes + '\n' : '') + b.note; }
     j = { ok: !!l };
   } else j = { ok: false };
@@ -864,6 +864,8 @@ function openCard(l){
       '<div class="grid2"><div><label for="cCont">ביקש להמשיך בקשר</label><select id="cCont"><option value="">לא ביקש</option>' + CONT_OPTS.map(function(o){ return '<option' + (o === l.cont_pref ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></div>' +
       '<div><label for="cContAt">מתי ביקש</label><input type="date" id="cContAt" value="' + esc(l.cont_at || '') + '"></div></div>' +
       '<p class="note" style="margin:4px 0 8px">רק מי שביקש בעצמו שרז ימשיך להיות איתו בקשר נספר ליעד.</p>' +
+      '<label for="cProp">פגישה בנכס התקיימה</label><input type="date" id="cProp" value="' + esc(l.prop_meet_at || '') + '">' +
+      '<p class="note" style="margin:4px 0 8px">היום שבו רז נפגש עם בעל הדירה בדירה עצמה. נספר בנפרד, לא חלק מהיעד.</p>' +
       '<label for="cNote">הערה</label><textarea id="cNote" placeholder="מה היה בשיחה? מה הצעד הבא?"></textarea>' +
       '<button class="save" id="cSave">שמירה</button><div class="msg" id="cMsg" role="status"></div></div>' +
     (l.notes ? '<h3>הערות</h3><p style="white-space:pre-wrap;font-size:14px">' + esc(l.notes) + '</p>' : '') +
@@ -910,6 +912,7 @@ function evText(e){
     case 'followup': return /^m:/.test(d || '') ? 'נשלחה הודעה ידנית: ' + (SG.label[String(d).slice(2)] || d) : 'מעקב: ' + (d || '');
     case 'manual_msg': return 'נשלחה הודעה ידנית' + (o && o.state ? ': ' + (SG.label[o.state] || o.state) : (d ? ': ' + (SG.label[String(d).split(' ')[0]] || d) : ''));
     case 'cont': return d || 'ביקש להמשיך';
+    case 'prop_meet': return d || 'פגישה בנכס';
     case 'created': return 'השאיר פרטים בטופס' + (d && !o ? ' · ' + d : '');
     default: return e.kind + (d && !o ? ': ' + d : '');
   }
@@ -924,12 +927,13 @@ function save(l){
   var st = $('#cSt').value, note = $('#cNote').value.trim(), msg = $('#cMsg'), b = $('#cSave');
   var meet = st === 'נקבעה פגישה' ? $('#cMeet').value : '', meetOld = String(l.reminder_at || '').slice(0, 16);
   if (st === 'נקבעה פגישה' && !meet) { msg.className = 'msg err'; msg.textContent = 'מתי הפגישה? עם מועד, התזכורת לפני הפגישה מוצעת לבד.'; $('#cMeet').focus(); return; }
-  var cp = $('#cCont').value, ca = $('#cContAt').value, contCh = cp !== (l.cont_pref || ''), contAtCh = !!(cp && ca && ca !== (l.cont_at || ''));
-  if (st === l.status && !note && !contCh && !contAtCh && meet === (st === 'נקבעה פגישה' ? meetOld : '')) { msg.className = 'msg err'; msg.textContent = 'לא שונה כלום. אפשר לבחור סטטוס או לכתוב הערה.'; return; }
+  var cp = $('#cCont').value, ca = $('#cContAt').value, contCh = cp !== (l.cont_pref || ''), contAtCh = !!(cp && ca && ca !== (l.cont_at || '')); var pm = $('#cProp') ? $('#cProp').value : (l.prop_meet_at || ''), propCh = pm !== (l.prop_meet_at || '');
+  if (st === l.status && !note && !contCh && !contAtCh && !propCh && meet === (st === 'נקבעה פגישה' ? meetOld : '')) { msg.className = 'msg err'; msg.textContent = 'לא שונה כלום. אפשר לבחור סטטוס או לכתוב הערה.'; return; }
   b.disabled = true; msg.className = 'msg'; msg.textContent = 'שומר...';
   var body = { id: l.id }; if (st !== l.status) body.status = st; if (note) body.note = note;
   if (meet && meet !== meetOld) body.reminder_at = meet;
   if (contCh) { body.cont_pref = cp; if (cp && ca) body.cont_at = ca; } else if (contAtCh) body.cont_at = ca;   // 28/12 ביקש להמשיך
+  if (propCh) body.prop_meet_at = pm;   // 29/12 פגישה בנכס, לא חלק מהיעד
   var A_ = SG.actions[st]; if (st !== l.status && A_ && A_.remindDays && !l.reminder_at) body.reminder_at = sgPlusDays(A_.remindDays);
   var said = st !== l.status ? sgActionSay(st) : '';
   api('/sellers/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -943,7 +947,7 @@ function renderPerf(){
   var L = LEADS.filter(fitOk).filter(real).filter(function(l){ return !l.created_at || Date.parse(l.created_at) >= cut; });
   function cnt(arr){ return {
     leads: arr.length, opened: arr.filter(function(l){ return +l.opens > 0; }).length, serious: arr.filter(function(l){ return verdict(l).c === 'good'; }).length,
-    clicked: arr.filter(anyClick).length, cont: arr.filter(function(l){ return !!l.cont_pref; }).length, meet: arr.filter(function(l){ return MEET_SET.indexOf(l.status) >= 0 || l.exclusive_at; }).length,
+    clicked: arr.filter(anyClick).length, cont: arr.filter(function(l){ return !!l.cont_pref; }).length, prop: arr.filter(function(l){ return !!l.prop_meet_at; }).length, meet: arr.filter(function(l){ return MEET_SET.indexOf(l.status) >= 0 || l.exclusive_at; }).length,
     held: arr.filter(function(l){ return ['פגישה התקיימה', 'חתם בלעדיות', 'נמכר'].indexOf(l.status) >= 0 || l.exclusive_at; }).length,
     excl: arr.filter(function(l){ return l.exclusive_at; }).length, sold: arr.filter(function(l){ return l.sold_at; }).length,
     comm: arr.reduce(function(s, l){ return s + (+l.commission || 0); }, 0) }; }
@@ -963,6 +967,8 @@ function renderPerf(){
       '<div class="kpi"><b>' + (STATS ? per(spendT, T.leads) : '—') + '</b><span>עלות לבעל דירה</span></div>' +
       '<div class="kpi"><b>' + num(T.cont) + '</b><span>ביקשו להמשיך בקשר · היעד</span></div>' +
       '<div class="kpi"><b>' + (STATS ? per(spendT, T.cont) : '—') + '</b><span>עלות למי שביקש להמשיך</span></div>' +
+      '<div class="kpi"><b>' + num(T.prop) + '</b><span>פגישות בנכס</span></div>' +
+      '<div class="kpi"><b>' + (STATS ? per(spendT, T.prop) : '—') + '</b><span>עלות לפגישה בנכס</span></div>' +
       '<div class="kpi"><b>' + (STATS ? per(spendT, T.meet) : '—') + '</b><span>עלות לפגישה</span></div>' +
       '<div class="kpi"><b>' + (STATS ? per(spendT, T.excl) : '—') + '</b><span>עלות לבלעדיות</span></div>' +
       '<div class="kpi"><b>' + nis(T.comm) + '</b><span>דמי תיווך ממכירות</span></div>' +
